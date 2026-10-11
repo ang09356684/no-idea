@@ -1,180 +1,5 @@
 [
   {
-    "id": "culture-6973eb1626b32454e437c40d",
-    "name": "「虛空之境」展覽-領土",
-    "type": "exhibition",
-    "source": "culture",
-    "category": "indoor",
-    "address": "臺北市中正區忠孝西路一段70號",
-    "district": "臺北市中正區",
-    "startDate": "2026-06-24",
-    "endDate": "2026-11-02",
-    "goodFor": "both"
-  },
-  {
-    "id": "culture-6973eb1626b32454e437c40e",
-    "name": "「虛空之境」展覽-都市",
-    "type": "exhibition",
-    "source": "culture",
-    "category": "indoor",
-    "address": "臺北市中正區忠孝西路一段70號",
-    "district": "臺北市中正區",
-    "startDate": "2026-07-16",
-    "endDate": "2026-11-23",
-    "goodFor": "both"
-  },
-  {
-    "id": "culture-69a0b2b726b32454e437cb64",
-    "name": "胡克敏水墨百花圖集原作展",
-    "type": "exhibition",
-    "source": "culture",
-    "category": "indoor",
-    "address": "臺北市大安區",
-    "district": "臺北市大安區",
-    "startDate": "2026-01-01",
-    "endDate": "2026-12-31",
-    "goodFor": "both"
-  },
-  {
-    "id": "culture-69fa478a26b3243414ccc5c1",
-    "name": "【特展】 「請戲-布袋戲一條街」特展",
-    "type": "exhibition",
-    "source": "culture",
-    "category": "indoor",
-    "address": "臺北市大同區迪化街1段21號",
-    "district": "臺北市大同區",
-    "startDate": "2026-03-10",
-    "endDate": "2026-12-15",
-    "goodFor": "both"
-  },
-  {
-    "id": "culture-6a04cccc26b3243414ccc851",
-    "name": "「黯像：看見不見」展覽-凝視之界",
-    "type": "exhibition",
-    "source": "culture",
-    "category": "indoor",
-    "address": "臺北市中正區忠孝西路一段70號",
-    "district": "臺北市中正區",
-    "startDate": "2026-06-11",
-    "endDate": "2026-10-26",
-    "goodFor": "both"
-  },
-  {
-    "id": "culture-6a04cccd26b3243414ccc852",
-    "name": "「黯像：看見不見」展覽-無視之覺",
-    "type": "exhibition",
-    "source": "culture",
-    "category": "indoor",
-    "address": "臺北市中正區忠孝西路一段70號",
-    "district": "臺北市中正區",
-    "startDate": "2026-05-21",
-    "endDate": "2026-10-11",
-    "goodFor": "both"
-  },
-  {
-    "id": "culture-6a17562f26b3243414cccbd1",
-    "name": "常設展 《魔幻森林─文山劇場工作坊》",
-    "type": "exhibition",
-    "source": "culture",
-    "category": "indoor",
-    "address": "臺北市文山區景文街32號",
-    "district": "臺北市文山區",
-    "startDate": "2026-01-01",
-    "endDate": "2026-12-31",
-    "goodFor": "both"
-  },
-  {
-    "id": "culture-6a28640c26b3243414ccd042",
-    "name": "《龍藏經》：皇權・信仰・藝術的盛世交響 (I) (II) ",
-    "type": "exhibition",
-    "source": "culture",
-    "category": "indoor",
-    "address": "臺北市士林區外雙溪至善路2段221號",
-    "district": "臺北市士林區",
-    "startDate": "2026-05-09",
-    "endDate": "2026-11-08",
-    "goodFor": "both",
-    "price": "優惠參觀券+150;團體參觀券+320;普通參觀券+350;至善園+20"
-  },
-  {
-    "id": "culture-6a28643026b3243414ccd069",
-    "name": "Oh!海郵-海洋生物郵票特展",
-    "type": "exhibition",
-    "source": "culture",
-    "category": "indoor",
-    "address": "臺北市中正區重慶南路2段45號",
-    "district": "臺北市中正區",
-    "sourceUrl": "https://museum.post.gov.tw/post/Postal_Museum/museum/index.jsp?ID=1525402172794&control_type=page&ne",
-    "startDate": "2026-06-17",
-    "endDate": "2026-11-29",
-    "goodFor": "both"
-  },
-  {
-    "id": "culture-6a28645126b3243414ccd0af",
-    "name": "從前從前－繪說童話郵票特展",
-    "type": "exhibition",
-    "source": "culture",
-    "category": "indoor",
-    "address": "臺北市中正區重慶南路2段45號",
-    "district": "臺北市中正區",
-    "sourceUrl": "https://museum.post.gov.tw/post/Postal_Museum/museum/index.jsp?ID=1525402172794&control_type=page&ne",
-    "startDate": "2026-07-11",
-    "endDate": "2026-12-31",
-    "goodFor": "both"
-  },
-  {
-    "id": "culture-6a3d86d426b3243414ccd63e",
-    "name": "AI工藝臺灣‧世代智慧",
-    "type": "exhibition",
-    "source": "culture",
-    "category": "indoor",
-    "address": "臺北市中正區南海路41號",
-    "district": "臺北市中正區",
-    "sourceUrl": "https://www.ntcri.gov.tw/home/zh-tw/exhibition/7497977",
-    "startDate": "2026-01-01",
-    "endDate": "2026-12-31",
-    "goodFor": "both"
-  },
-  {
-    "id": "culture-6a456adb26b32427d060407a",
-    "name": "《鏡花蟲洞宴》洪易戶外雕塑展",
-    "type": "exhibition",
-    "source": "culture",
-    "category": "indoor",
-    "address": "臺北市中正區南海路49號",
-    "district": "臺北市中正區",
-    "sourceUrl": "https://event.culture.tw/mocweb/reg/NMH/ExhibitionDetail.init.ctr?actId=50070&utm_source=moc&utm_med",
-    "startDate": "2026-01-01",
-    "endDate": "2026-10-11",
-    "goodFor": "both"
-  },
-  {
-    "id": "culture-6a456ade26b32427d060407b",
-    "name": "在這裡，與大家相遇—國立歷史博物館常設展",
-    "type": "exhibition",
-    "source": "culture",
-    "category": "indoor",
-    "address": "臺北市中正區南海路49號",
-    "district": "臺北市中正區",
-    "sourceUrl": "https://event.culture.tw/mocweb/reg/NMH/ExhibitionDetail.init.ctr?actId=40015&utm_source=moc&utm_med",
-    "startDate": "2026-01-01",
-    "endDate": "2026-12-31",
-    "goodFor": "both",
-    "price": "優待票+40;全票+80"
-  },
-  {
-    "id": "culture-6a46bbbc26b32427d06040dd",
-    "name": "《生命之樹－洪通創作與道教民間藝術》特展",
-    "type": "exhibition",
-    "source": "culture",
-    "category": "indoor",
-    "address": "臺北市大安區青田街八巷三號",
-    "district": "臺北市大安區",
-    "startDate": "2026-06-13",
-    "endDate": "2026-10-26",
-    "goodFor": "both"
-  },
-  {
     "id": "culture-6a8e89ad26b32434f4358060",
     "name": "「閱圖讀文」雙獎聯展-全國學生圖畫書創作獎及教育部文藝創作獎得獎作品展",
     "type": "exhibition",
@@ -323,34 +148,6 @@
   },
   {
     "id": "songshan-6",
-    "name": "台灣設計榮耀 2025–2026 紅點設計獎特展",
-    "type": "exhibition",
-    "source": "songshan",
-    "category": "indoor",
-    "address": "臺北市信義區光復南路133號",
-    "district": "臺北市信義區",
-    "imageUrl": "https://www.songshanculturalpark.org/gallery/1785999388_011d057931abe7bde7ed.jpg",
-    "sourceUrl": "https://www.songshanculturalpark.org/exhibition/activity/5c934662-a952-4757-84e3-169a0e7707a6",
-    "startDate": "2026-08-11",
-    "endDate": "2026-10-04",
-    "goodFor": "both"
-  },
-  {
-    "id": "songshan-7",
-    "name": "臨時公共空間的臨時展覽",
-    "type": "exhibition",
-    "source": "songshan",
-    "category": "indoor",
-    "address": "臺北市信義區光復南路133號",
-    "district": "臺北市信義區",
-    "imageUrl": "https://www.songshanculturalpark.org/gallery/1787108139_2e64dc7e9406f10522ce.jpg",
-    "sourceUrl": "https://www.songshanculturalpark.org/exhibition/activity/78965588-eee7-4b24-bf52-a785dfefe102",
-    "startDate": "2026-08-11",
-    "endDate": "2026-10-04",
-    "goodFor": "both"
-  },
-  {
-    "id": "songshan-8",
     "name": "2026 史上最強球鞋與潮流展會",
     "type": "exhibition",
     "source": "songshan",
@@ -364,7 +161,7 @@
     "goodFor": "both"
   },
   {
-    "id": "songshan-9",
+    "id": "songshan-7",
     "name": "毛孩藝術生活節 FURever Art Festival : IM”PAW”SIBLE",
     "type": "exhibition",
     "source": "songshan",
@@ -378,21 +175,7 @@
     "goodFor": "both"
   },
   {
-    "id": "songshan-10",
-    "name": "2026 原創服裝大賞頒獎典禮系列活動",
-    "type": "exhibition",
-    "source": "songshan",
-    "category": "indoor",
-    "address": "臺北市信義區光復南路133號",
-    "district": "臺北市信義區",
-    "imageUrl": "https://www.songshanculturalpark.org/gallery/1788144062_2ef0f233d32a882fea0e.jpg",
-    "sourceUrl": "https://www.songshanculturalpark.org/exhibition/activity/b57ef955-2d9a-4e67-81bc-f99af969f954",
-    "startDate": "2026-10-02",
-    "endDate": "2026-10-04",
-    "goodFor": "both"
-  },
-  {
-    "id": "songshan-11",
+    "id": "songshan-8",
     "name": "釜山・匯流成潮｜國際設計交流展 BUSAN VIBE: WAVE",
     "type": "exhibition",
     "source": "songshan",
@@ -406,21 +189,7 @@
     "goodFor": "both"
   },
   {
-    "id": "songshan-12",
-    "name": "假的藝術書展：為了改變的小誌 The Fake Art Book Fair",
-    "type": "exhibition",
-    "source": "songshan",
-    "category": "indoor",
-    "address": "臺北市信義區光復南路133號",
-    "district": "臺北市信義區",
-    "imageUrl": "https://www.songshanculturalpark.org/gallery/1788919216_50e8f8962c2067dfcc15.jpg",
-    "sourceUrl": "https://www.songshanculturalpark.org/exhibition/activity/c9f26590-957e-47f1-8d0a-4fb5ac391d2b",
-    "startDate": "2026-10-03",
-    "endDate": "2026-10-04",
-    "goodFor": "both"
-  },
-  {
-    "id": "songshan-13",
+    "id": "songshan-9",
     "name": "璞石策展系列 Vol.1《Living Minerals｜礦物生活美學特展》",
     "type": "exhibition",
     "source": "songshan",
@@ -434,7 +203,7 @@
     "goodFor": "both"
   },
   {
-    "id": "songshan-14",
+    "id": "songshan-10",
     "name": "2026 台灣國際珍稀茶葉博覽會",
     "type": "exhibition",
     "source": "songshan",
@@ -448,7 +217,7 @@
     "goodFor": "both"
   },
   {
-    "id": "songshan-15",
+    "id": "songshan-11",
     "name": "ELLE Weekend 穿條紋，享受法式鬆弛好週末",
     "type": "exhibition",
     "source": "songshan",
@@ -462,7 +231,7 @@
     "goodFor": "both"
   },
   {
-    "id": "songshan-16",
+    "id": "songshan-12",
     "name": "瓦奇菲爾德皮革工房 50 週年特展 快閃店",
     "type": "exhibition",
     "source": "songshan",
@@ -476,7 +245,7 @@
     "goodFor": "both"
   },
   {
-    "id": "songshan-17",
+    "id": "songshan-13",
     "name": "粹 · 本質 | 2026 年 iF 設計獎獲獎作品展 (V)",
     "type": "exhibition",
     "source": "songshan",
@@ -490,7 +259,7 @@
     "goodFor": "both"
   },
   {
-    "id": "songshan-18",
+    "id": "songshan-14",
     "name": "島礦祭 Mineral Island Festa 2026",
     "type": "exhibition",
     "source": "songshan",
@@ -504,49 +273,7 @@
     "goodFor": "both"
   },
   {
-    "id": "songshan-19",
-    "name": "「哈根達斯」慢享濃郁，品味解密",
-    "type": "exhibition",
-    "source": "songshan",
-    "category": "indoor",
-    "address": "臺北市信義區光復南路133號",
-    "district": "臺北市信義區",
-    "imageUrl": "https://www.songshanculturalpark.org/gallery/1790674844_1af35a4b3e3dcf3223d1.jpg",
-    "sourceUrl": "https://www.songshanculturalpark.org/exhibition/activity/dee051cd-d199-4fad-9a34-a96b75094f27",
-    "startDate": "2026-10-02",
-    "endDate": "2026-10-04",
-    "goodFor": "both"
-  },
-  {
-    "id": "songshan-20",
-    "name": "《墨的形狀》2026 合木兒童書法展",
-    "type": "exhibition",
-    "source": "songshan",
-    "category": "indoor",
-    "address": "臺北市信義區光復南路133號",
-    "district": "臺北市信義區",
-    "imageUrl": "https://www.songshanculturalpark.org/gallery/1790739354_651953463da811d1d4ce.jpg",
-    "sourceUrl": "https://www.songshanculturalpark.org/exhibition/activity/c0d45bbe-6e4c-471c-bc42-4f2e56848149",
-    "startDate": "2026-10-02",
-    "endDate": "2026-10-04",
-    "goodFor": "both"
-  },
-  {
-    "id": "songshan-21",
-    "name": "2026 留學公會 國際留遊學秋季教育展",
-    "type": "exhibition",
-    "source": "songshan",
-    "category": "indoor",
-    "address": "臺北市信義區光復南路133號",
-    "district": "臺北市信義區",
-    "imageUrl": "https://www.songshanculturalpark.org/gallery/1790740762_7148d6343ee4ebc1d186.png",
-    "sourceUrl": "https://www.songshanculturalpark.org/exhibition/activity/2a4649b9-676c-415b-a934-b196b4d4f253",
-    "startDate": "2026-10-03",
-    "endDate": "2026-10-04",
-    "goodFor": "both"
-  },
-  {
-    "id": "songshan-22",
+    "id": "songshan-15",
     "name": "2026 臺北設計獎入圍作品展",
     "type": "exhibition",
     "source": "songshan",
@@ -560,7 +287,7 @@
     "goodFor": "both"
   },
   {
-    "id": "songshan-23",
+    "id": "songshan-16",
     "name": "《AHA 原來如此！教科書設計展》",
     "type": "exhibition",
     "source": "songshan",
@@ -571,6 +298,46 @@
     "sourceUrl": "https://www.songshanculturalpark.org/exhibition/activity/429e79b0-fed3-46f6-850e-47fa04b2ea86",
     "startDate": "2026-10-14",
     "endDate": "2026-11-08",
+    "goodFor": "both"
+  },
+  {
+    "id": "songshan-17",
+    "name": "BEAMS 50TH MARKET LIFE EXHIBITION",
+    "type": "exhibition",
+    "source": "songshan",
+    "category": "indoor",
+    "address": "臺北市信義區光復南路133號",
+    "district": "臺北市信義區",
+    "imageUrl": "https://www.songshanculturalpark.org/gallery/1791276948_98aa5aa9cb3097b8fcf3.jpg",
+    "sourceUrl": "https://www.songshanculturalpark.org/exhibition/activity/8ed8fb24-e6a8-402e-b008-c8ee60574764",
+    "startDate": "2026-10-17",
+    "endDate": "2026-10-18",
+    "goodFor": "both"
+  },
+  {
+    "id": "songshan-18",
+    "name": "ZO&amp;FRIENDS Ordinary Day",
+    "type": "exhibition",
+    "source": "songshan",
+    "category": "indoor",
+    "address": "臺北市信義區光復南路133號",
+    "district": "臺北市信義區",
+    "imageUrl": "https://www.songshanculturalpark.org/gallery/1791427798_93cf64b2083271b73c21.jpg",
+    "sourceUrl": "https://www.songshanculturalpark.org/exhibition/activity/13dcd8e7-5707-48f3-939f-7883537c7906",
+    "startDate": "2026-10-08",
+    "endDate": "2026-10-11",
+    "goodFor": "both"
+  },
+  {
+    "id": "songshan-19",
+    "name": "2026 AI ACTION 台北數位應用博覽會",
+    "type": "exhibition",
+    "source": "songshan",
+    "category": "indoor",
+    "address": "臺北市信義區光復南路133號",
+    "district": "臺北市信義區",
+    "imageUrl": "https://www.songshanculturalpark.org/gallery/1791450163_be088dabff34ca3672c6.jpg",
+    "sourceUrl": "https://www.songshanculturalpark.org/exhibition/activity/32e34a3e-8a5c-44ed-b915-d602e5b972f5",
     "goodFor": "both"
   },
   {
@@ -977,7 +744,7 @@
     "category": "indoor",
     "address": "臺北市信義區信義路五段5號",
     "district": "臺北市信義區",
-    "sourceUrl": "https://www.gokids.com.tw/",
+    "sourceUrl": "https://www.oriongame.com.tw/",
     "goodFor": "both"
   },
   {
@@ -1000,6 +767,78 @@
     "address": "臺北市信義區信義路五段5號",
     "district": "臺北市信義區",
     "sourceUrl": "http://www.kje.com.tw",
+    "goodFor": "both"
+  },
+  {
+    "id": "ntsec-0",
+    "name": "動物王國大探險展－比薩大學自然史博物館",
+    "type": "exhibition",
+    "source": "ntsec",
+    "category": "indoor",
+    "address": "臺北市士林區士商路189號",
+    "district": "臺北市士林區",
+    "imageUrl": "https://www.ntsec.gov.tw/images/ArticleListPic/6078_2.jpg",
+    "sourceUrl": "https://www.ntsec.gov.tw/article/detail.aspx?a=6078",
+    "goodFor": "both"
+  },
+  {
+    "id": "ntsec-1",
+    "name": "《海洋未來式》The Ocean Will…巡迴特展",
+    "type": "exhibition",
+    "source": "ntsec",
+    "category": "indoor",
+    "address": "臺北市士林區士商路189號",
+    "district": "臺北市士林區",
+    "imageUrl": "https://www.ntsec.gov.tw/images/ArticleListPic/6038_2.jpg",
+    "sourceUrl": "https://www.ntsec.gov.tw/article/detail.aspx?a=6038",
+    "goodFor": "both"
+  },
+  {
+    "id": "ntsec-2",
+    "name": "《末日學校》特展",
+    "type": "exhibition",
+    "source": "ntsec",
+    "category": "indoor",
+    "address": "臺北市士林區士商路189號",
+    "district": "臺北市士林區",
+    "imageUrl": "https://www.ntsec.gov.tw/images/ArticleListPic/5462_2.png",
+    "sourceUrl": "https://www.ntsec.gov.tw/article/detail.aspx?a=5462",
+    "goodFor": "both"
+  },
+  {
+    "id": "ntsec-3",
+    "name": "設計我們的世界-科技性別化創新",
+    "type": "exhibition",
+    "source": "ntsec",
+    "category": "indoor",
+    "address": "臺北市士林區士商路189號",
+    "district": "臺北市士林區",
+    "imageUrl": "https://www.ntsec.gov.tw/images/ArticleListPic/154_2.jpg",
+    "sourceUrl": "https://www.ntsec.gov.tw/article/detail.aspx?a=154",
+    "goodFor": "both"
+  },
+  {
+    "id": "ntsec-4",
+    "name": "看見分子相遇的奇妙",
+    "type": "exhibition",
+    "source": "ntsec",
+    "category": "indoor",
+    "address": "臺北市士林區士商路189號",
+    "district": "臺北市士林區",
+    "imageUrl": "https://www.ntsec.gov.tw/images/ArticleListPic/5751_2.png",
+    "sourceUrl": "https://www.ntsec.gov.tw/article/detail.aspx?a=5751",
+    "goodFor": "both"
+  },
+  {
+    "id": "ntsec-5",
+    "name": "技職FUN星際介紹",
+    "type": "exhibition",
+    "source": "ntsec",
+    "category": "indoor",
+    "address": "臺北市士林區士商路189號",
+    "district": "臺北市士林區",
+    "imageUrl": "https://www.ntsec.gov.tw/images/ArticleListPic/5820_2.jpg",
+    "sourceUrl": "https://www.ntsec.gov.tw/article/detail.aspx?a=5820",
     "goodFor": "both"
   }
 ]
