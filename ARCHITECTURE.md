@@ -1,7 +1,7 @@
 # Architecture Guide
 
 > AI assistant 快速上手文件。目標：不需要讀完所有原始碼，就能知道改什麼、改哪裡。
-> 最後更新：2026-04-11
+> 最後更新：2026-12-23
 
 ---
 
@@ -10,329 +10,153 @@
 | Item | Value |
 |------|-------|
 | 名稱 | No Idea（不知道要幹嘛？） |
-| 用途 | 台北/桃園約會/出遊行程建議 |
-| Tech Stack | Next.js 16 (App Router) + TypeScript + Tailwind CSS v4 |
-| 執行方式 | 本機 `npm run dev`（非部署到雲端） |
-| 儲存 | JSON 檔案（`data/` 目錄），無資料庫 |
-| 客戶端持久化 | localStorage（收藏功能） |
-| 語言 | UI 全中文（繁體），程式碼全英文 |
+| 用途 | 台北 / 桃園 / 宜蘭 / 台中的約會、出遊行程建議 |
+| Tech Stack | Next.js 16 (App Router) + TypeScript + Tailwind CSS v4，Node 26 |
+| 部署 | Vercel，push 到 `master` 自動部署（見 `DEPLOYMENT.md`） |
+| 共用資料 | `data/combined/all-places.json`，隨 build 出貨，無資料庫 |
+| 使用者資料 | 口袋名單 / 最愛：Firestore `users/{uid}`；未設定 Firebase 時改存 localStorage |
+| 語言 | UI 全中文（繁體），程式碼識別字全英文 |
 
 ---
 
 ## 2. Data Flow（核心概念）
 
-理解整個 app 只需要這條資料管線：
-
 ```
-外部網站/API
-    ↓  (fetch / scraping)
-src/lib/sync/*.ts        ← 每個來源一個模組
-    ↓  (writeRawJson)
-data/raw/*.json          ← 各來源原始資料（15 個檔案）
-    ↓  (combineAllPlaces)
-src/lib/combine.ts       ← 讀取所有 raw → 正規化 → 去重
-    ↓  (writeCombinedJson)
-data/combined/all-places.json  ← 唯一的合併資料來源
-    ↓  (readCombinedPlaces)
-src/lib/generate.ts      ← 篩選 + 隨機組合行程
+外部網站 / API
+    ↓  scripts/sync.mts（npm run sync，本機與 weekly-sync 共用）
+src/lib/sync/*.ts              ← 每個來源一個模組：抓取 + 解析
+    ↓  syncSource() → writeRawJson
+data/raw/*.json                ← 各來源原始資料（不進 git）
+    ↓  xxxPlaces()
+src/lib/combine.ts             ← 沿用失敗來源的舊資料 → 濾掉已結束 / 範圍外 → 正規化 → 去重
     ↓
-API Response → UI
+data/combined/all-places.json  ← 唯一的共用 catalog（進 git）
+    ↓  readActivePlaces()      ← 讀取時再濾一次已結束的活動
+/api/list、/api/generate、/api/check-favorites → UI
 ```
 
-**關鍵理解**：
-- `sync` 負責「外部 → raw JSON」
-- `combine` 負責「raw JSON → combined JSON」（sync 結束時自動呼叫）
-- `generate` 負責「combined JSON → 行程推薦」
-- 這三層完全解耦，各自可獨立修改
+使用者的口袋名單不在 catalog 裡：由 client 放進 `/api/generate` 的 body，伺服器合併後回傳，不留存。
+
+### 同步的規則
+
+| 情況 | 行為 | 程式 |
+|---|---|---|
+| HTTP 非 2xx、逾時 | 5xx / 429 / 逾時重試 2 次，仍失敗就算來源失敗 | `sync/http.ts` |
+| 解析到 0 筆 | 算失敗（多半是網站改版），不覆寫 raw | `sync/source.ts` |
+| 來源失敗 | 沿用上次出貨的資料，標 `staleSince`，最多 28 天 | `sync/carry-over.ts` |
+| 筆數驟減（原本 ≥ 20、新的不到 30%） | 新舊合併，不直接取代 | `sync/carry-over.ts` |
+| CI 上有來源失敗 | 先 commit 能用的資料，再讓 job 變紅 | `weekly-sync.yml` |
 
 ---
 
 ## 3. Directory Structure
 
 ```
-where-to-date/
 ├── data/
-│   ├── raw/                          # 各來源原始資料（sync 寫入）
-│   │   ├── exhibitions-culture.json
-│   │   ├── exhibitions-huashan.json
-│   │   ├── exhibitions-songshan.json
-│   │   ├── exhibitions-twtc.json
-│   │   ├── exhibitions-ntsec.json
-│   │   ├── movies-atmovies.json
-│   │   ├── performances-tixcraft.json
-│   │   ├── performances-era-ticket.json
-│   │   ├── performances-kham.json
-│   │   ├── performances-opentix.json
-│   │   ├── performances-kktix.json
-│   │   ├── attractions-taipei.json
-│   │   ├── attractions-taoyuan.json
-│   │   ├── restaurants-curated.json        # 手動維護
-│   │   └── restaurants-taoyuan-curated.json # 手動維護
-│   └── combined/                     # combine 自動產生（不手動編輯）
-│       ├── all-places.json           # ★ 核心：所有地點的合併檔
-│       ├── exhibitions.json
-│       ├── concerts.json
-│       ├── music.json
-│       ├── theater.json
-│       ├── movies.json
-│       ├── restaurants.json
-│       └── attractions.json
+│   ├── raw/                     # sync 寫入，gitignore
+│   └── combined/all-places.json # ★ 共用 catalog，勿手動編輯
+├── scripts/sync.mts             # sync 進入點：來源清單、並行、失敗回報
 ├── src/
-│   ├── types/index.ts                # ★ 所有 TypeScript 型別
+│   ├── types/index.ts           # ★ Place、GenerateRequest 等型別
 │   ├── lib/
-│   │   ├── data.ts                   # JSON 讀寫工具（readRawJson, writeCombinedJson 等）
-│   │   ├── combine.ts               # raw → combined 合併邏輯
-│   │   ├── generate.ts              # 行程產生演算法
-│   │   ├── favorites.ts             # localStorage hook（收藏）
-│   │   └── sync/                    # 每個外部來源一個模組
-│   │       ├── culture.ts           # 文化部 API（展覽+音樂+戲劇）
-│   │       ├── huashan.ts           # 華山 HTML scraping
-│   │       ├── songshan.ts          # 松菸 HTML scraping
-│   │       ├── twtc.ts              # 世貿 HTML scraping
-│   │       ├── ntsec.ts             # 科教館 HTML scraping
-│   │       ├── atmovies.ts          # 開眼電影 HTML scraping
-│   │       ├── taipei-attractions.ts # 台北景點
-│   │       ├── taoyuan.ts           # 桃園觀光 API + 美食
-│   │       ├── taoyuan-food.ts      # 桃園美食
-│   │       ├── tixcraft.ts          # 拓元售票
-│   │       ├── era-ticket.ts        # 年代售票
-│   │       ├── kham.ts              # 寬宏售票
-│   │       ├── opentix.ts           # 兩廳院 OPENTIX
-│   │       └── kktix.ts             # KKTIX（Playwright）
-│   ├── components/
-│   │   ├── Header.tsx               # 頁首標題（純展示）
-│   │   ├── InputForm.tsx            # ★ 主頁篩選表單（城市/類型/場景）
-│   │   ├── ItineraryCard.tsx        # 行程卡片（含 3 個 PlaceItem）
-│   │   ├── PlaceItem.tsx            # ★ 單一地點卡片（名稱/類型badge/地址/收藏）
-│   │   ├── BrowseList.tsx           # ★ 通用瀏覽列表（所有瀏覽頁共用）
-│   │   ├── SyncButton.tsx           # 同步按鈕 + SSE 進度條
-│   │   └── ThemeToggle.tsx          # 深色模式切換
-│   └── app/
-│       ├── layout.tsx               # 根 layout（字型/metadata/ThemeToggle）
-│       ├── globals.css              # Tailwind v4 imports + dark mode
-│       ├── page.tsx                 # ★ 首頁（InputForm + 導航按鈕）
-│       ├── result/page.tsx          # ★ 行程結果頁（呼叫 /api/generate）
-│       ├── favorites/page.tsx       # 收藏頁（localStorage + 過期檢查）
-│       ├── exhibitions/page.tsx     # 展覽瀏覽（用 BrowseList）
-│       ├── concerts/page.tsx        # 演唱會瀏覽
-│       ├── music/page.tsx           # 音樂會瀏覽
-│       ├── theater/page.tsx         # 戲劇瀏覽
-│       ├── movies/page.tsx          # 電影瀏覽
-│       └── api/
-│           ├── generate/route.ts    # POST: 產生行程
-│           ├── sync/route.ts        # POST: SSE 同步所有來源
-│           ├── list/route.ts        # GET: 按類型列出地點
-│           └── check-favorites/route.ts  # POST: 檢查收藏是否過期
-└── plan/                            # 規劃文件
-    ├── implementation-plan.md
-    ├── sync-progress-indicator.md
-    ├── ticketing-sources-and-type-split.md
-    └── custom-places.md
+│   │   ├── data.ts              # raw / catalog 讀寫
+│   │   ├── combine.ts           # raw → catalog（SOURCES 順序 = 去重優先序）
+│   │   ├── generate.ts          # 行程產生演算法
+│   │   ├── validate.ts          # API 請求、匯入檔的驗證
+│   │   ├── placeId.ts           # 由來源網址推導穩定 id（sync 與最愛共用）
+│   │   ├── placeTypes.ts        # 類型的標籤、順序、顏色
+│   │   ├── districts.ts         # 縣市 / 行政區資料與判斷
+│   │   ├── dates.ts             # 台北時區的今天、日期區間解析、是否已結束
+│   │   ├── html.ts dedup.ts shuffle.ts
+│   │   ├── gmap-parse.ts        # Google Maps 連結 → 名稱 / 地址
+│   │   ├── favorites.ts         # useFavorites()
+│   │   ├── usePocketList.ts     # usePocketList()
+│   │   ├── firebase.ts localStore.ts
+│   │   └── sync/                # 各來源模組，加上共用的：
+│   │       ├── http.ts source.ts pool.ts carry-over.ts
+│   │       ├── venues.ts        # 場館 → 縣市 / 行政區；服務範圍；多場次挑選
+│   │       └── classify.ts      # 售票網站分類 → PlaceType
+│   ├── components/              # InputForm、BrowseList、PlaceItem、ItineraryCard、
+│   │                            # AuthProvider、AuthButton、SignInGate、PaletteSwitcher…
+│   └── app/                     # 頁面與 api/
+├── tests/                       # node:test，npm test
+├── plan/                        # 各次改動的規劃文件
+└── .github/workflows/           # ci.yml、weekly-sync.yml
 ```
 
 ---
 
-## 4. Core Types（src/types/index.ts）
+## 4. Place 的重點欄位
 
-```typescript
-// ★ 核心型別 — 整個 app 圍繞 Place 運作
-interface Place {
-  id: string;          // 格式: "{source}-{index}" (e.g. "huashan-0", "atm-5")
-  name: string;
-  type: PlaceType;     // 決定分類與顯示
-  source: string;      // 來源識別（"huashan", "culture", "atmovies"...）
-  category: "indoor" | "outdoor" | "both";
-  address: string;     // 完整地址（含「臺北市」等）
-  district: string;    // 行政區（"大安區"）或 "不限"
-  lat?: number;
-  lng?: number;
-  imageUrl?: string;
-  sourceUrl?: string;
-  startDate?: string;  // "YYYY-MM-DD"
-  endDate?: string;
-  goodFor: "date" | "solo" | "both";
-  price?: string;
-}
+型別定義見 `src/types/index.ts`。
 
-type PlaceType = "exhibition" | "concert" | "music" | "theater"
-               | "movie" | "restaurant" | "cafe" | "bar" | "attraction";
-
-// generate API 的 request/response
-interface GenerateRequest {
-  district?: string;   // "不限" | "台北-all" | "桃園-all" | "大安區"
-  type: "all" | "exhibition" | "concert" | "music" | "theater"
-      | "movie" | "attraction" | "food";
-  setting: "indoor" | "outdoor" | "both";
-  exclude?: string[];  // 排除的 place ID
-}
-```
+| 欄位 | 說明 |
+|---|---|
+| `id` | `{來源}-{活動編號}`，跨次同步不變。一律用 `stablePlaceId()` 產生，**不要用流水號** |
+| `address` | 真實地址或場館。地點不明時寫 `場地請見售票頁` 之類不含縣市的文字，**不要猜縣市** |
+| `district` | 「縣市 + 區」複合鍵（`臺北市大安區`），或 `不限` / `其他` |
+| `startDate` / `endDate` | `YYYY-MM-DD`；`endDate` 早於今天就不會出現 |
+| `staleSince` | 來源失敗、沿用舊資料的起始日 |
 
 ---
 
-## 5. Key Patterns（程式碼慣例）
+## 5. Key Patterns
 
-### 5a. Sync 模組慣例
+### Sync 模組
 
-每個 `src/lib/sync/*.ts` 都 export 兩個東西：
-
-```typescript
-// 1. syncXxx() — 從外部抓資料 → 寫入 raw JSON → 回傳 SyncResult
-export async function syncHuashan(): Promise<SyncResult> { ... }
-
-// 2. xxxPlaces() — 讀取 raw JSON → 轉換成 Place[] → 供 combine 使用
-export function huashanPlaces(): Place[] { ... }
-```
-
-**新增來源時**：建一個新的 sync 模組 → 在 `sync/route.ts` 註冊 → 在 `combine.ts` 引入 `xxxPlaces()`。
-
-### 5b. 瀏覽頁慣例
-
-所有瀏覽頁（展覽/電影/演唱會...）都使用 `BrowseList` 元件：
+每個 `src/lib/sync/*.ts` 有三部分：
 
 ```typescript
-// src/app/exhibitions/page.tsx — 典型 3 行
-import BrowseList from "@/components/BrowseList";
-export default function ExhibitionsPage() {
-  return <BrowseList title="現正展覽" apiType="exhibition" icon="🎨" ... />;
-}
+export function parseXxx(html: string): XxxRaw[]        // 純函式，可測試
+export function syncXxx(): Promise<SyncResult>          // 用 syncSource() 包起抓取
+export function xxxPlaces(today?: string): Place[]      // raw → Place[]，供 combine 使用
 ```
 
-`BrowseList` 呼叫 `GET /api/list?type=xxx` 取得資料。
+### 行程產生（generate.ts）
 
-### 5c. UI 慣例
+1. `readActivePlaces()` 併入口袋名單（同名以 catalog 為準）。
+2. 依類型 / 場景 / 排除清單篩選。
+3. 嚴格地點篩選：排除確定在其他縣市或行政區的資料；地點不明者只當補充。
+4. 依「活動 → 美食 → 活動」組成 2 組、每組 3 個地點。
 
-- **佈局**：全部用 `flex flex-col items-center`，`max-w-lg` 置中
-- **按鈕樣式**：`rounded-full` 圓角膠囊，`bg-gray-900 text-white`（主要）/ `bg-gray-100 text-gray-700`（次要）
-- **ChipGroup**：篩選器統一用 `rounded-full px-4 py-2` 膠囊按鈕組
-- **深色模式**：所有元素都有 `dark:` variant
-- **返回鏈結**：每個子頁面左上角 `← 返回首頁`
-- **Client component**：需要互動的用 `"use client"`，純展示的保持 server component
+### UI
 
-### 5d. 資料讀寫慣例
-
-所有 JSON 讀寫通過 `src/lib/data.ts` 的四個函式：
-
-| 函式 | 用途 |
-|------|------|
-| `readRawJson(filename)` | 讀 `data/raw/{filename}`，不存在回傳 `[]` |
-| `writeRawJson(filename, data)` | 寫 `data/raw/{filename}` |
-| `readCombinedPlaces()` | 讀 `data/combined/all-places.json` |
-| `writeCombinedJson(filename, data)` | 寫 `data/combined/{filename}` |
-
-### 5e. 行程產生邏輯（generate.ts）
-
-1. 讀取 all-places.json
-2. 依 type / setting / exclude 篩選
-3. 依 district 分三層優先級：精確匹配 > 不限地區 > 其他地區
-4. 各層內 shuffle 後合併
-5. 分桶：activities vs foods
-6. 依模板組合 3 地點行程（activity → food → activity）
-7. 產生 2 組不重複行程
+- 瀏覽頁一律用 `BrowseList`；類型名稱與顏色一律取自 `placeTypes.ts`。
+- 所有元素都有 `dark:` variant。
 
 ---
 
 ## 6. API Routes
 
-| Method | Path | 用途 | 觸發時機 |
-|--------|------|------|----------|
-| POST | `/api/sync` | SSE 同步所有外部來源 + combine | 使用者點「同步」 |
-| POST | `/api/generate` | 產生行程推薦 | 使用者點「幫我安排」或「再給我一組」 |
-| GET | `/api/list?type=xxx` | 按類型列出地點 | 瀏覽頁載入 |
-| POST | `/api/check-favorites` | 檢查收藏 ID 是否仍存在 | 收藏頁載入 |
+| Method | Path | 用途 |
+|--------|------|------|
+| POST | `/api/generate` | 產生行程。格式錯誤回 `400 { error: "invalid-request" }` |
+| GET | `/api/list?type=xxx` | 按類型列出地點 |
+| POST | `/api/check-favorites` | 檢查最愛是否仍在 catalog |
+| POST | `/api/pocket-list/parse-gmap` | 解析 Google Maps 連結，只連允許清單內的主機 |
 
 ---
 
-## 7. State Management
-
-| 資料 | 儲存位置 | 讀取方式 |
-|------|---------|---------|
-| 所有地點 | `data/combined/all-places.json` | `readCombinedPlaces()` |
-| 各來源原始資料 | `data/raw/*.json` | `readRawJson()` |
-| 使用者收藏 | `localStorage("noidea-favorites")` | `useFavorites()` hook |
-| 深色模式 | `localStorage("theme")` | `ThemeToggle` 元件 |
-| 表單狀態 | React `useState` | `InputForm` 元件內部 |
-| URL 參數 | query string | `useSearchParams()` in result page |
-
----
-
-## 8. Modification Guide（改什麼看哪裡）
+## 7. Modification Guide
 
 ### 新增一個外部資料來源
 
-1. `src/lib/sync/new-source.ts` — 寫 `syncNewSource()` + `newSourcePlaces()`
-2. `src/app/api/sync/route.ts` — 加到 `FAST_SOURCES` 或 `SLOW_SOURCES`，加 label
-3. `src/lib/combine.ts` — import `newSourcePlaces()` 並加入對應陣列
+1. `src/lib/sync/new-source.ts`：`parseXxx()` + `syncXxx()` + `xxxPlaces()`
+2. `src/lib/placeId.ts`：在 `URL_KEYS` 加上從網址取編號的規則
+3. `scripts/sync.mts`：加進 `FAST_SOURCES`（要抓很多詳情頁的放 `SLOW_SOURCES`）
+4. `src/lib/combine.ts`：加進 `SOURCES`
+5. `tests/`：用一小段真實 HTML 測 `parseXxx()`
+
+### 某個來源壞了
+
+看 `[sync] ✗` 的訊息。「0 筆」多半是網站改版：抓一份最新 HTML，修 `parseXxx()`，並更新測試的 HTML。
 
 ### 新增一個 PlaceType
 
-1. `src/types/index.ts` — `PlaceType` union 加新值，`GenerateRequest.type` 也加
-2. `src/lib/generate.ts` — `isActivity()` 或 `isFood()` 加新 type，`matchesType()` 加 case
-3. `src/components/PlaceItem.tsx` — `TYPE_LABELS` + `TYPE_COLORS` 加新 type
-4. `src/components/InputForm.tsx` — `TYPES` 陣列加新選項
-5. `src/app/page.tsx` — `BROWSE_LINKS` 加新瀏覽頁入口
-6. `src/app/{new-type}/page.tsx` — 用 `BrowseList` 建新瀏覽頁
-7. `src/lib/combine.ts` — 加 `writeCombinedJson("{new-type}.json", ...)`
+1. `src/types/index.ts`：`PlaceType` 與 `GenerateRequest.type`
+2. `src/lib/placeTypes.ts`：標籤與顏色（表單、最愛分頁、驗證會自動跟上）
+3. `src/app/{new-type}/page.tsx` 與首頁的瀏覽連結
 
-### 修改行程產生邏輯
+### 新增場館
 
-- 只改 `src/lib/generate.ts`（篩選/組合/模板都在這）
-- API route (`api/generate/route.ts`) 只是薄轉發層
-
-### 修改首頁 UI
-
-- `src/app/page.tsx` — 按鈕排列、導航連結
-- `src/components/InputForm.tsx` — 篩選器選項、表單邏輯
-
-### 修改地點卡片顯示
-
-- `src/components/PlaceItem.tsx` — 單一地點的 UI（badge、地址、收藏按鈕）
-- `src/components/ItineraryCard.tsx` — 行程卡片（包含 3 個 PlaceItem + 編號）
-
-### 新增一個頁面
-
-1. `src/app/{page-name}/page.tsx` — 建頁面元件
-2. `src/app/page.tsx` — 在首頁加入口按鈕/連結
-3. 如需 API：`src/app/api/{endpoint}/route.ts`
-
-### 新增 API route
-
-- `src/app/api/{name}/route.ts` — export `GET`/`POST`/`DELETE` 函式
-- 讀寫資料用 `src/lib/data.ts` 的工具函式
-
----
-
-## 9. Component Dependency Graph
-
-```
-layout.tsx
-  └─ ThemeToggle
-
-page.tsx (首頁)
-  ├─ Header
-  ├─ InputForm (ChipGroup 內建)
-  └─ SyncButton
-
-result/page.tsx
-  ├─ ItineraryCard
-  │   └─ PlaceItem
-  └─ useFavorites()
-
-favorites/page.tsx
-  ├─ PlaceItem
-  ├─ ItineraryCard
-  └─ useFavorites()
-
-exhibitions/page.tsx (及所有瀏覽頁)
-  └─ BrowseList
-      ├─ PlaceItem
-      └─ useFavorites()
-```
-
----
-
-## 10. Environment
-
-- `.env.local` — 環境變數（目前無必要項目，未來可能加 API key）
-- Node.js 25+ (brew install)
-- 啟動：`npm run dev` 或 tmux session
-- 開發 URL：http://localhost:3000
+`src/lib/sync/venues.ts` 的 `VENUES`，由上往下比對，名稱較明確的放前面。

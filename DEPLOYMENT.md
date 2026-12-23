@@ -27,7 +27,7 @@ flowchart LR
 
 | 資料 | 存哪 | 說明 |
 |---|---|---|
-| 共用活動 catalog（展演/電影/景點…）| **靜態檔** `data/combined/*.json` | 所有人一樣，隨部署出貨，伺服器端 `generate` 讀取 |
+| 共用活動 catalog（展演/電影/景點…）| **靜態檔** `data/combined/all-places.json` | 所有人一樣，隨部署出貨，伺服器端 `generate` 讀取 |
 | 每位使用者的**口袋名單 / 最愛** | **Cloud Firestore** `users/{uid}/…` | 各人各自，前端 Firebase SDK 直連 |
 | UI 偏好（配色/深淺色）| 瀏覽器 `localStorage` | 需載入瞬間同步讀，不上雲 |
 
@@ -151,13 +151,15 @@ npm run dev            # http://localhost:3000（被占用會自動換 3001）
 
 | 要做的事 | 步驟 |
 |---|---|
-| 改前端/後端程式 | 改 code → `git commit` → `git push` → `vercel --prod`（或自動部署）|
-| 更新活動 catalog | 本機 `npm run dev` → 打 `POST /api/sync` 重抓 → 重生 `data/combined/*` → `git commit` → 部署 |
+| 改前端/後端程式 | 改 code → `git commit` → `git push`（自動部署；`ci` workflow 會跑 lint / 型別 / 測試 / build）|
+| 更新活動 catalog | 平時由 `weekly-sync` 每週自動更新；手動：`npm run sync` → commit `data/combined` → `git push` |
+| `weekly-sync` 變紅 | 看 log 的 `[sync] ✗` 找出失敗來源（多半是網站改版）→ 修 `src/lib/sync/` 對應模組。期間沿用舊資料，最多 28 天 |
+| `weekly-sync` 沒在跑 | repo 60 天無活動會被 GitHub 停用 → `gh workflow enable weekly-sync` |
 | 改 Firestore 規則 | 編輯 `firestore.rules` → `firebase deploy --only firestore:rules` |
 | 新增可登入網域 | Firebase console → Authentication → Settings → Authorized domains |
 | 改環境變數 | 改 Vercel env（及本機 `.env.local`）→ **重新部署** |
 
-> `/api/sync` 含 Playwright 且會寫檔，**只能在本機跑**；線上已加 production guard 擋掉（回 403）。
+> Node 版本由 `package.json` 的 `engines` 指定（26.x），Vercel 會以此覆寫後台設定。
 
 ---
 
@@ -178,6 +180,7 @@ npm run dev            # http://localhost:3000（被占用會自動換 3001）
 - **`apiKey` 公開是正常的**：它是識別碼不是密鑰，安全性靠 Firebase Auth + Firestore Rules，不是靠藏它。
 - **跨使用者隔離**：Firestore Rules 鎖定 `users/{uid}`，使用者彼此讀不到對方資料（伺服器端強制）。
 - **repo 無任何機密**：已掃描確認 `.env*` 被 gitignore、無 service account 私鑰、commit 歷史無 apiKey/私鑰。
+- **輸入驗證**：API 請求與匯入的口袋名單都經 `src/lib/validate.ts` 檢查；Google Maps 連結解析會逐跳檢查轉址主機。
 - **登入來源限制**：Authorized domains 限制只有指定網域能發起 Google 登入。
 
 ---
@@ -187,7 +190,7 @@ npm run dev            # http://localhost:3000（被占用會自動換 3001）
 | 症狀 | 原因 / 解法 |
 |---|---|
 | 線上登入跳 `auth/unauthorized-domain` | 該網域沒加進 Firebase Authorized domains |
-| 線上完全沒推薦結果 | `data/combined/*.json` 沒被 commit（catalog 沒出貨），或 build 時 env 沒設 |
+| 線上完全沒推薦結果 | `data/combined/all-places.json` 沒被 commit（catalog 沒出貨），或 build 時 env 沒設 |
 | 登入成功但看不到資料 | 確認是同一個 Google 帳號；確認 Firestore Rules 已部署 |
 | 改了環境變數沒生效 | `NEXT_PUBLIC_*` 在 build 時凍結，要**重新部署** |
 | 本機新增的資料線上看不到 | 確認 `.env.local` 沒開 emulator（`NEXT_PUBLIC_USE_FIREBASE_EMULATOR` 應留空）|
