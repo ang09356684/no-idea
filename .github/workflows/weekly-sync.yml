@@ -1,6 +1,6 @@
 name: weekly-sync
 
-# 每週自動 sync 共用活動 catalog，把 data/combined/*.json commit 回 repo，
+# 每週自動 sync 共用活動 catalog，把 data/combined/all-places.json commit 回 repo，
 # 觸發 Vercel 自動部署，讓線上資料每週更新。本機手動同步請用 `npm run sync`。
 on:
   schedule:
@@ -30,6 +30,9 @@ jobs:
 
       - id: sync
         run: npm run sync
+
+      # 含 tests/catalog.test.ts：檢查剛產生的 catalog，不合格就不 commit
+      - run: npm test
 
       - name: Commit & push if data changed
         run: |

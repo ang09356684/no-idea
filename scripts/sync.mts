@@ -2,7 +2,7 @@
  * 獨立 sync 腳本（本機 / CI 共用）。
  *
  * 不需起 Next server：直接呼叫各來源 syncXxx() 重抓資料，再用 combineAllPlaces()
- * 重新產生 data/combined/*.json（隨部署出貨的共用 catalog）。
+ * 重新產生 data/combined/all-places.json（隨部署出貨的共用 catalog）。
  *
  * 用法：npm run sync
  * 取代原本的 src/app/api/sync/route.ts（已移除），把 SSE 進度改成 CLI 輸出。
@@ -80,12 +80,12 @@ async function main(): Promise<void> {
     results.push(await runSource(src));
   }
 
-  // 彙整去重 → 寫出 data/combined/*.json
+  // 彙整去重 → 寫出 data/combined/all-places.json
   const { places, carried } = combineAllPlaces(results);
   for (const [source, count] of Object.entries(carried)) {
     console.warn(`[sync] ↺ ${source}: 沿用上次的 ${count} 筆`);
   }
-  console.log(`[sync] done: combined ${places.length} places → data/combined/*.json`);
+  console.log(`[sync] done: combined ${places.length} places → data/combined/all-places.json`);
 
   reportFailures(results);
 }

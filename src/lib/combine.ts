@@ -1,4 +1,4 @@
-import { readCombinedPlaces, writeCombinedJson } from "@/lib/data";
+import { readCombinedPlaces, writeCombinedPlaces } from "@/lib/data";
 import { isEnded, taipeiToday } from "@/lib/dates";
 import { stablePlaceId } from "@/lib/placeId";
 import { resolveSource } from "@/lib/sync/carry-over";
@@ -78,48 +78,18 @@ export function combineAllPlaces(
       district: normalizeDistrict(p.address, p.district),
     }));
 
-  // Deduplicate by normalized name
-  const seen = new Set<string>();
+  // 依正規化名稱去重；id 也不可重複（最愛與 React key 都靠它）
+  const names = new Set<string>();
+  const ids = new Set<string>();
   const deduped = all.filter((p) => {
     const key = normalizeForDedup(p.name);
-    if (!key || seen.has(key)) return false;
-    seen.add(key);
+    if (!key || names.has(key) || ids.has(p.id)) return false;
+    names.add(key);
+    ids.add(p.id);
     return true;
   });
 
-  // Write separate combined files
-  writeCombinedJson(
-    "exhibitions.json",
-    deduped.filter((p) => p.type === "exhibition")
-  );
-  writeCombinedJson(
-    "concerts.json",
-    deduped.filter((p) => p.type === "concert")
-  );
-  writeCombinedJson(
-    "music.json",
-    deduped.filter((p) => p.type === "music")
-  );
-  writeCombinedJson(
-    "theater.json",
-    deduped.filter((p) => p.type === "theater")
-  );
-  writeCombinedJson(
-    "movies.json",
-    deduped.filter((p) => p.type === "movie")
-  );
-  writeCombinedJson(
-    "restaurants.json",
-    deduped.filter(
-      (p) =>
-        p.type === "food"
-    )
-  );
-  writeCombinedJson(
-    "attractions.json",
-    deduped.filter((p) => p.type === "attraction")
-  );
-  writeCombinedJson("all-places.json", deduped);
+  writeCombinedPlaces(deduped);
 
   return { places: deduped, carried };
 }
