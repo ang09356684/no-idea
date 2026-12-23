@@ -45,7 +45,10 @@ export default function CustomPlacesPage() {
         alert("檔案內容必須是陣列");
         return;
       }
-      const { places: imported, skipped } = parsePocketList(parsed, newPocketId);
+      const { places: imported, skipped } = parsePocketList(
+        parsed,
+        (i) => `${newPocketId()}-${i}` // 同一毫秒內大量產生，加序號避免撞號
+      );
       if (imported.length === 0) {
         alert("檔案裡沒有可匯入的項目");
         return;
