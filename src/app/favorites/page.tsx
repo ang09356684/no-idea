@@ -5,23 +5,15 @@ import Link from "next/link";
 import PlaceItem from "@/components/PlaceItem";
 import ItineraryCard from "@/components/ItineraryCard";
 import { useFavorites } from "@/lib/favorites";
+import { PLACE_TYPES, TYPE_LABELS, isActivityType } from "@/lib/placeTypes";
 import { shuffle } from "@/lib/shuffle";
 import SignInGate from "@/components/SignInGate";
 import type { Place, Itinerary } from "@/types";
 
 const TYPE_TABS = [
   { value: "all", label: "全部" },
-  { value: "exhibition", label: "展覽" },
-  { value: "concert", label: "音樂" },
-  { value: "theater", label: "戲劇" },
-  { value: "movie", label: "電影" },
-  { value: "attraction", label: "景點" },
-  { value: "food", label: "美食" },
+  ...PLACE_TYPES.map((value) => ({ value, label: TYPE_LABELS[value] })),
 ];
-
-function isFood(type: string) {
-  return type === "food";
-}
 
 export default function FavoritesPage() {
   const { favorites, isFavorite, toggle, remove, clear } = useFavorites();
@@ -41,6 +33,7 @@ export default function FavoritesPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ids }),
       });
+      if (!res.ok) return;
       const { results } = await res.json();
       const expired = new Set<string>();
       for (const [id, active] of Object.entries(results)) {
@@ -72,22 +65,13 @@ export default function FavoritesPage() {
       ? favorites
       : tab === "expired"
         ? favorites.filter((p) => expiredIds.has(p.id))
-        : tab === "food"
-          ? favorites.filter((p) => isFood(p.type))
-          : favorites.filter((p) => p.type === tab);
+        : favorites.filter((p) => p.type === tab);
 
   const generateFromFavorites = () => {
     // Only use active (non-expired) favorites
     const activeFavs = favorites.filter((f) => !expiredIds.has(f.id));
-    const activities = shuffle(
-      activeFavs.filter(
-        (p) =>
-          ["exhibition", "concert", "theater", "movie", "attraction"].includes(
-            p.type
-          )
-      )
-    );
-    const foods = shuffle(activeFavs.filter((p) => isFood(p.type)));
+    const activities = shuffle(activeFavs.filter((p) => isActivityType(p.type)));
+    const foods = shuffle(activeFavs.filter((p) => p.type === "food"));
 
     const results: Itinerary[] = [];
     const usedIds = new Set<string>();
@@ -145,9 +129,7 @@ export default function FavoritesPage() {
         ? favorites.length
         : t.value === "expired"
           ? expiredCount
-          : t.value === "food"
-            ? favorites.filter((p) => isFood(p.type)).length
-            : favorites.filter((p) => p.type === t.value).length,
+          : favorites.filter((p) => p.type === t.value).length,
   })).filter((t) => t.value === "all" || t.count > 0);
 
   return (
