@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { readCombinedPlaces } from "@/lib/data";
+import { readActivePlaces } from "@/lib/data";
 
 export async function POST(request: Request) {
   const { ids }: { ids: string[] } = await request.json();
-  const allPlaces = readCombinedPlaces();
+  const allPlaces = readActivePlaces();
   const activeIds = new Set(allPlaces.map((p) => p.id));
 
   const results: Record<string, boolean> = {};

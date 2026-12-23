@@ -1,4 +1,5 @@
 import { readRawJson } from "@/lib/data";
+import { parseDateRange, taipeiToday } from "@/lib/dates";
 import { fetchText } from "@/lib/sync/http";
 import { syncSource } from "@/lib/sync/source";
 import type { Place, SyncResult } from "@/types";
@@ -123,7 +124,7 @@ export function syncMna(): Promise<SyncResult> {
   });
 }
 
-export function mnaPlaces(): Place[] {
+export function mnaPlaces(today: string = taipeiToday()): Place[] {
   const raw: MnaRaw[] = readRawJson("performances-mna.json");
   return raw.map((item, i) => ({
     id: `mna-${i}`,
@@ -135,6 +136,7 @@ export function mnaPlaces(): Place[] {
     district: venueToDistrict(item.venue),
     imageUrl: item.imageUrl,
     sourceUrl: item.link,
+    ...parseDateRange(item.date, today),
     goodFor: "both" as const,
   }));
 }

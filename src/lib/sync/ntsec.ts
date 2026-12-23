@@ -1,4 +1,5 @@
 import { readRawJson } from "@/lib/data";
+import { parseDateRange, taipeiToday } from "@/lib/dates";
 import { fetchText } from "@/lib/sync/http";
 import { syncSource } from "@/lib/sync/source";
 import type { Place, SyncResult } from "@/types";
@@ -67,7 +68,14 @@ export function syncNtsec(): Promise<SyncResult> {
   );
 }
 
-export function ntsecPlaces(): Place[] {
+// 展期只有部分項目寫在 location 欄（"展期：2026年11月7日至2027年11月14日"）；
+// date 欄是公告發布日，不是展期。只出現一個日期時無法判斷起訖，不採用。
+function exhibitionPeriod(item: NtsecRaw, today: string) {
+  const range = parseDateRange(item.location ?? "", today);
+  return range.startDate !== range.endDate ? range : {};
+}
+
+export function ntsecPlaces(today: string = taipeiToday()): Place[] {
   const raw: NtsecRaw[] = readRawJson("exhibitions-ntsec.json");
   return raw.map((item, i) => ({
     id: `ntsec-${i}`,
@@ -79,6 +87,7 @@ export function ntsecPlaces(): Place[] {
     district: "士林區",
     imageUrl: item.imageUrl,
     sourceUrl: item.link,
+    ...exhibitionPeriod(item, today),
     goodFor: "both" as const,
   }));
 }

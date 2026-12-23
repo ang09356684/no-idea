@@ -1,4 +1,5 @@
 import { readRawJson } from "@/lib/data";
+import { parseDateRange, taipeiToday } from "@/lib/dates";
 import { fetchText } from "@/lib/sync/http";
 import { syncSource } from "@/lib/sync/source";
 import type { Place, SyncResult } from "@/types";
@@ -77,7 +78,7 @@ function venueToDistrict(venue: string): string {
   return "信義區";
 }
 
-export function twtcPlaces(): Place[] {
+export function twtcPlaces(today: string = taipeiToday()): Place[] {
   const raw: TwtcRaw[] = readRawJson("exhibitions-twtc.json");
   return raw.map((item, i) => ({
     id: `twtc-${i}`,
@@ -88,6 +89,7 @@ export function twtcPlaces(): Place[] {
     address: venueToAddress(item.venue),
     district: venueToDistrict(item.venue),
     sourceUrl: item.link,
+    ...parseDateRange(item.dateRange, today),
     goodFor: "both" as const,
   }));
 }

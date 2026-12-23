@@ -1,4 +1,4 @@
-import { readCombinedPlaces } from "@/lib/data";
+import { readActivePlaces } from "@/lib/data";
 import {
   CITY_FULL,
   addressCity,
@@ -117,7 +117,7 @@ export function generateItineraries(
   req: GenerateRequest,
   count: number = 2
 ): Itinerary[] {
-  const allPlaces = mergeWithPocket(readCombinedPlaces(), req.pocketList);
+  const allPlaces = mergeWithPocket(readActivePlaces(), req.pocketList);
   const excludeSet = new Set(req.exclude ?? []);
 
   // Filter by base criteria (type, setting) — district handled separately

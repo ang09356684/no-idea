@@ -1,5 +1,5 @@
 import { readCombinedPlaces, writeCombinedJson } from "@/lib/data";
-import { taipeiToday } from "@/lib/dates";
+import { isEnded, taipeiToday } from "@/lib/dates";
 import { resolveSource } from "@/lib/sync/carry-over";
 import { culturePlaces, cultureMusicPlaces, cultureTheaterPlaces } from "@/lib/sync/culture";
 import { huashanPlaces } from "@/lib/sync/huashan";
@@ -19,7 +19,7 @@ import { normalizeForDedup } from "@/lib/dedup";
 import type { Place, SyncResult } from "@/types";
 
 // 順序即去重時的優先順序：同名活動以先出現的來源為準
-const SOURCES: { source: string; places: () => Place[] }[] = [
+const SOURCES: { source: string; places: (today: string) => Place[] }[] = [
   { source: "culture", places: culturePlaces },
   { source: "huashan", places: huashanPlaces },
   { source: "songshan", places: songshanPlaces },
@@ -61,18 +61,20 @@ export function combineAllPlaces(
 
   const all = SOURCES.flatMap(({ source, places }) => {
     const resolved = resolveSource({
-      fresh: failed.has(source) ? [] : places(),
+      fresh: failed.has(source) ? [] : places(today),
       previous: previous.filter((p) => p.source === source),
       failed: failed.has(source),
       today,
     });
     if (resolved.carried > 0) carried[source] = resolved.carried;
     return resolved.places;
-  }).map((p) => ({
-    // 跨縣市同名行政區對策 A：統一在此把各來源的 district 正規化成「縣市+區」複合鍵
-    ...p,
-    district: normalizeDistrict(p.address, p.district),
-  }));
+  })
+    .filter((p) => !isEnded(p, today))
+    .map((p) => ({
+      // 跨縣市同名行政區對策 A：統一在此把各來源的 district 正規化成「縣市+區」複合鍵
+      ...p,
+      district: normalizeDistrict(p.address, p.district),
+    }));
 
   // Deduplicate by normalized name
   const seen = new Set<string>();

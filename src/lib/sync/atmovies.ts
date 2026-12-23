@@ -1,4 +1,5 @@
 import { readRawJson } from "@/lib/data";
+import { parseDateRange, taipeiToday } from "@/lib/dates";
 import { fetchText } from "@/lib/sync/http";
 import { syncSource } from "@/lib/sync/source";
 import type { Place, SyncResult } from "@/types";
@@ -44,7 +45,9 @@ export function parseAtmovies(html: string): AtmoviesRaw[] {
 
     items.push({
       title,
-      releaseDate: dateMatch?.[1]?.replaceAll("/", "-"),
+      releaseDate: dateMatch
+        ? parseDateRange(dateMatch[1], taipeiToday()).startDate
+        : undefined,
       duration: durationMatch?.[1],
       rating: ratingMatch?.[1],
       link: `https://www.atmovies.com.tw${link}`,

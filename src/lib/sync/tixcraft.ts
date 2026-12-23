@@ -1,4 +1,5 @@
 import { readRawJson } from "@/lib/data";
+import { parseDateRange, taipeiToday } from "@/lib/dates";
 import { fetchText } from "@/lib/sync/http";
 import { syncSource } from "@/lib/sync/source";
 import type { Place, SyncResult } from "@/types";
@@ -106,7 +107,7 @@ function venueToDistrict(venue: string): string {
   return "不限";
 }
 
-export function tixcraftPlaces(): Place[] {
+export function tixcraftPlaces(today: string = taipeiToday()): Place[] {
   const raw: TixcraftRaw[] = readRawJson("performances-tixcraft.json");
   return raw
     .filter((item) => !item.venue || isTaipei(item.venue))
@@ -126,9 +127,7 @@ export function tixcraftPlaces(): Place[] {
       district: venueToDistrict(item.venue),
       imageUrl: item.imageUrl,
       sourceUrl: item.link,
-      startDate: item.date
-        ?.match(/\d{4}\/\d{2}\/\d{2}/)?.[0]
-        ?.replaceAll("/", "-"),
+      ...parseDateRange(item.date, today),
       goodFor: "date" as const,
     }));
 }

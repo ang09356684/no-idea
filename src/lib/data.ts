@@ -1,5 +1,6 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "fs";
 import path from "path";
+import { isEnded, taipeiToday } from "@/lib/dates";
 import type { Place } from "@/types";
 
 const DATA_DIR = path.join(process.cwd(), "data");
@@ -31,6 +32,11 @@ export function readCombinedPlaces(): Place[] {
   const filePath = path.join(COMBINED_DIR, "all-places.json");
   if (!existsSync(filePath)) return [];
   return JSON.parse(readFileSync(filePath, "utf-8"));
+}
+
+/** 線上服務用：讀取時才濾掉已結束的活動，同步停擺時也不會推薦過期內容 */
+export function readActivePlaces(today: string = taipeiToday()): Place[] {
+  return readCombinedPlaces().filter((p) => !isEnded(p, today));
 }
 
 export function writeCombinedJson(filename: string, data: unknown): void {
