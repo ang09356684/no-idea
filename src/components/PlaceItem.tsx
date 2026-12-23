@@ -1,24 +1,5 @@
+import { TYPE_COLORS, TYPE_LABELS } from "@/lib/placeTypes";
 import type { Place } from "@/types";
-
-const TYPE_LABELS: Record<string, string> = {
-  exhibition: "展覽",
-  concert: "演唱會",
-  music: "音樂會",
-  theater: "戲劇",
-  movie: "電影",
-  food: "美食",
-  attraction: "景點",
-};
-
-const TYPE_COLORS: Record<string, string> = {
-  exhibition: "bg-purple-100 text-purple-700",
-  concert: "bg-rose-100 text-rose-700",
-  music: "bg-indigo-100 text-indigo-700",
-  theater: "bg-fuchsia-100 text-fuchsia-700",
-  movie: "bg-blue-100 text-blue-700",
-  food: "bg-orange-100 text-orange-700",
-  attraction: "bg-green-100 text-green-700",
-};
 
 // 跨頁共用的來源顯示名稱。個別分類頁的細部來源標籤走 BrowseList 的 sourceLabels prop，
 // 這裡只放到處都會出現的（口袋名單會混進分類頁、行程卡、最愛）。

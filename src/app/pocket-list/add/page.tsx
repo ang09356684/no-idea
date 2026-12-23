@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { PlaceType } from "@/types";
 import { detectDistrict } from "@/lib/districts";
+import { PLACE_TYPES, TYPE_LABELS } from "@/lib/placeTypes";
 import { usePocketList } from "@/lib/usePocketList";
 import SignInGate from "@/components/SignInGate";
 
@@ -34,15 +35,7 @@ const PARSE_ERROR_MESSAGES: Record<string, string> = {
   timeout: "連線逾時，請手動填寫",
 };
 
-const TYPES: { value: PlaceType; label: string }[] = [
-  { value: "exhibition", label: "展覽" },
-  { value: "concert", label: "演唱會" },
-  { value: "music", label: "音樂會" },
-  { value: "theater", label: "戲劇" },
-  { value: "movie", label: "電影" },
-  { value: "attraction", label: "景點" },
-  { value: "food", label: "美食" },
-];
+const TYPES = PLACE_TYPES.map((value) => ({ value, label: TYPE_LABELS[value] }));
 
 const CATEGORIES = [
   { value: "both", label: "都可以" },

@@ -6,7 +6,8 @@ import ItineraryCard from "@/components/ItineraryCard";
 import { useFavorites } from "@/lib/favorites";
 import { usePocketList } from "@/lib/usePocketList";
 import { districtDisplay } from "@/lib/districts";
-import type { Itinerary } from "@/types";
+import { TYPE_LABELS } from "@/lib/placeTypes";
+import type { Itinerary, PlaceType } from "@/types";
 import Link from "next/link";
 
 // 篩選標籤顯示：不限 / 城市(city-wide) / 行政區（複合鍵去縣市前綴）
@@ -89,7 +90,7 @@ function ResultContent() {
           </span>
           {types.map((t) => (
             <span key={t} className="rounded-full bg-gray-100 dark:bg-gray-800 px-3 py-1">
-              {{ all: "不限", exhibition: "展覽", concert: "演唱會", music: "音樂會", theater: "戲劇", movie: "電影", attraction: "景點", food: "美食" }[t] ?? t}
+              {t === "all" ? "不限" : TYPE_LABELS[t as PlaceType] ?? t}
             </span>
           ))}
           <span className="rounded-full bg-gray-100 dark:bg-gray-800 px-3 py-1">

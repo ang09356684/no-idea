@@ -8,6 +8,7 @@ import {
   districtKey,
   districtShortLabel,
 } from "@/lib/districts";
+import { PLACE_TYPES, TYPE_LABELS } from "@/lib/placeTypes";
 
 const CITIES = [
   { value: "不限", label: "不限" },
@@ -32,14 +33,8 @@ const SUB_DISTRICTS: Record<string, { value: string; label: string }[]> =
 
 const TYPES = [
   { value: "all", label: "不限" },
-  { value: "exhibition", label: "展覽" },
-  { value: "concert", label: "演唱會" },
-  { value: "music", label: "音樂會" },
-  { value: "theater", label: "戲劇" },
-  { value: "movie", label: "電影" },
-  { value: "attraction", label: "景點" },
-  { value: "food", label: "美食" },
-] as const;
+  ...PLACE_TYPES.map((value) => ({ value, label: TYPE_LABELS[value] })),
+];
 
 const SETTINGS = [
   { value: "both", label: "都可以" },

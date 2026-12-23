@@ -6,6 +6,8 @@ import {
   normalizeDistrict,
 } from "@/lib/districts";
 import { normalizeForDedup } from "@/lib/dedup";
+import { isActivityType } from "@/lib/placeTypes";
+import { shuffle } from "@/lib/shuffle";
 import type { Place, Itinerary, GenerateRequest } from "@/types";
 import { randomUUID } from "crypto";
 
@@ -26,23 +28,6 @@ function mergeWithPocket(catalog: Place[], pocketList?: Place[]): Place[] {
       return true;
     });
   return [...catalog, ...pocket];
-}
-
-function shuffle<T>(arr: T[]): T[] {
-  const result = [...arr];
-  for (let i = result.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
-
-function isActivity(p: Place): boolean {
-  return ["exhibition", "concert", "music", "theater", "movie", "attraction"].includes(p.type);
-}
-
-function isFood(p: Place): boolean {
-  return p.type === "food";
 }
 
 function matchesType(place: Place, typeFilters: string[]): boolean {
@@ -84,13 +69,9 @@ function pickPlaces(
 ): Place[] {
   const places: Place[] = [];
 
-  const hasFood = typeFilters.includes("food");
-  const hasActivity = typeFilters.some((t) =>
-    ["exhibition", "concert", "music", "theater", "movie", "attraction"].includes(t)
-  );
-  const isAll = typeFilters.includes("all");
+  const onlyFood = typeFilters.length > 0 && typeFilters.every((t) => t === "food");
 
-  if (hasFood && !hasActivity && !isAll) {
+  if (onlyFood) {
     // Only food types selected: pick 3 food items
     for (let i = 0; i < 3; i++) {
       const f = pickFrom(foods, usedIds);
@@ -165,8 +146,8 @@ export function generateItineraries(
     prioritized = [...shuffle(exact), ...shuffle(backfill)];
   }
 
-  const activities = prioritized.filter(isActivity);
-  const foods = prioritized.filter(isFood);
+  const activities = prioritized.filter((p) => isActivityType(p.type));
+  const foods = prioritized.filter((p) => p.type === "food");
 
   const itineraries: Itinerary[] = [];
   const usedIds = new Set<string>();

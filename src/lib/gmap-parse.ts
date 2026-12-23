@@ -1,3 +1,5 @@
+import { decodeEntities } from "@/lib/html";
+
 export type GmapParseResult = {
   name?: string;
   address?: string;
@@ -23,30 +25,6 @@ export class GmapFetchError extends Error {
     super(code);
     this.name = "GmapFetchError";
   }
-}
-
-function decodeHtmlEntities(s: string): string {
-  return s
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;|&#x27;/gi, "'")
-    .replace(/&nbsp;/g, " ")
-    .replace(/&#(\d+);/g, (_, d) => {
-      try {
-        return String.fromCodePoint(Number(d));
-      } catch {
-        return "";
-      }
-    })
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => {
-      try {
-        return String.fromCodePoint(parseInt(h, 16));
-      } catch {
-        return "";
-      }
-    });
 }
 
 function parseFromUrl(url: string): GmapParseResult {
@@ -151,7 +129,7 @@ function parseMetaContent(html: string, attr: string, key: string): string | und
   );
   const m = html.match(re1) ?? html.match(re2);
   if (!m) return;
-  const decoded = decodeHtmlEntities(m[1]).trim();
+  const decoded = decodeEntities(m[1]).trim();
   return decoded || undefined;
 }
 
@@ -179,7 +157,7 @@ const TW_ADDRESS_RE =
 function parseAddressByRegex(html: string): string | undefined {
   const m = html.match(TW_ADDRESS_RE);
   if (!m) return;
-  return decodeHtmlEntities(m[0]).trim();
+  return decodeEntities(m[0]).trim();
 }
 
 const GENERIC_DESCRIPTIONS = [
