@@ -1,16 +1,10 @@
 import { NextResponse } from "next/server";
 import { generateItineraries } from "@/lib/generate";
-import type { GenerateRequest } from "@/types";
+import { parseGenerateRequest } from "@/lib/validate";
 
 export async function POST(request: Request) {
-  const body: GenerateRequest = await request.json();
+  const body = parseGenerateRequest(await request.json().catch(() => null));
+  if (!body) return NextResponse.json({ error: "invalid-request" }, { status: 400 });
 
-  // Backward compat: normalize single string to array
-  if (typeof body.type === "string") {
-    body.type = (body.type as string).split(",").filter(Boolean) as GenerateRequest["type"];
-  }
-
-  const itineraries = generateItineraries(body);
-
-  return NextResponse.json({ itineraries });
+  return NextResponse.json({ itineraries: generateItineraries(body) });
 }

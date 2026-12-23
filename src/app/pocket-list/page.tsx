@@ -2,9 +2,9 @@
 
 import { useState, useRef } from "react";
 import Link from "next/link";
-import type { Place } from "@/types";
 import { TYPE_COLORS, TYPE_LABELS } from "@/lib/placeTypes";
-import { usePocketList } from "@/lib/usePocketList";
+import { newPocketId, usePocketList } from "@/lib/usePocketList";
+import { parsePocketList } from "@/lib/validate";
 import SignInGate from "@/components/SignInGate";
 
 export default function CustomPlacesPage() {
@@ -45,12 +45,18 @@ export default function CustomPlacesPage() {
         alert("檔案內容必須是陣列");
         return;
       }
+      const { places: imported, skipped } = parsePocketList(parsed, newPocketId);
+      if (imported.length === 0) {
+        alert("檔案裡沒有可匯入的項目");
+        return;
+      }
+      const skippedNote = skipped > 0 ? `（略過 ${skipped} 筆無法辨識或超出上限的項目）` : "";
       const confirmed = window.confirm(
-        `將覆蓋現有 ${places.length} 筆口袋名單，確定匯入 ${parsed.length} 筆？`
+        `將覆蓋現有 ${places.length} 筆口袋名單，確定匯入 ${imported.length} 筆？${skippedNote}`
       );
       if (!confirmed) return;
 
-      await replaceAll(parsed as Place[]);
+      await replaceAll(imported);
     } catch {
       alert("匯入失敗，請稍後再試");
     } finally {

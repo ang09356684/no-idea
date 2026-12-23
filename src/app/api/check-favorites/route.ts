@@ -1,15 +1,12 @@
 import { NextResponse } from "next/server";
 import { readActivePlaces } from "@/lib/data";
+import { parseCheckFavoritesRequest } from "@/lib/validate";
 
 export async function POST(request: Request) {
-  const { ids }: { ids: string[] } = await request.json();
-  const allPlaces = readActivePlaces();
-  const activeIds = new Set(allPlaces.map((p) => p.id));
+  const ids = parseCheckFavoritesRequest(await request.json().catch(() => null));
+  if (!ids) return NextResponse.json({ error: "invalid-request" }, { status: 400 });
 
-  const results: Record<string, boolean> = {};
-  for (const id of ids) {
-    results[id] = activeIds.has(id);
-  }
-
+  const activeIds = new Set(readActivePlaces().map((p) => p.id));
+  const results = Object.fromEntries(ids.map((id) => [id, activeIds.has(id)]));
   return NextResponse.json({ results });
 }

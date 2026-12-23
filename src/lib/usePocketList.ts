@@ -18,7 +18,7 @@ import type { Place } from "@/types";
 // 未設定 Firebase 時，口袋名單改存這個瀏覽器的 localStorage（僅本機、不跨裝置、不連雲端）。
 const LOCAL_KEY = "noidea-pocket-list";
 
-function newPocketId(): string {
+export function newPocketId(): string {
   return `pocket-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 }
 
@@ -106,12 +106,10 @@ export function usePocketList() {
     [useLocal, user]
   );
 
-  /** 匯入：整批取代現有口袋名單 */
+  /** 匯入：整批取代現有口袋名單（內容須先經 parsePocketList 驗證） */
   const replaceAll = useCallback(
     async (next: Place[]) => {
-      const normalized = next.map((p) =>
-        clean({ ...p, id: p.id || newPocketId(), source: p.source || "pocket" })
-      );
+      const normalized = next.map(clean);
       if (useLocal) {
         writeLocal(LOCAL_KEY, normalized);
         setLocal(normalized);
