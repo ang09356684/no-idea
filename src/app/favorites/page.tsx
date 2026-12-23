@@ -60,6 +60,12 @@ export default function FavoritesPage() {
     setExpiredIds(new Set());
   };
 
+  const handleClear = () => {
+    if (window.confirm(`確定要清空全部 ${favorites.length} 筆最愛嗎？此動作無法復原。`)) {
+      clear();
+    }
+  };
+
   const filtered =
     tab === "all"
       ? favorites
@@ -154,7 +160,7 @@ export default function FavoritesPage() {
           </div>
           {favorites.length > 0 && (
             <button
-              onClick={clear}
+              onClick={handleClear}
               className="text-xs text-red-400 hover:text-red-600"
             >
               清空全部
