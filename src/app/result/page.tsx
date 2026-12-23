@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useState, useEffect, useCallback, useMemo, Suspense } from "react";
+import { useState, useEffect, useEffectEvent, Suspense } from "react";
 import ItineraryCard from "@/components/ItineraryCard";
 import { useFavorites } from "@/lib/favorites";
 import { usePocketList } from "@/lib/usePocketList";
@@ -17,62 +17,76 @@ function districtLabel(district: string): string {
   return districtDisplay(district);
 }
 
+// 口袋名單最多等這麼久，逾時就先用共用資料產生，不讓 Firestore 連不上時卡住整頁
+const POCKET_WAIT_MS = 2500;
+
+type Result = { key: string; itineraries: Itinerary[]; failed: boolean };
+
 function ResultContent() {
   const searchParams = useSearchParams();
-  const [itineraries, setItineraries] = useState<Itinerary[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [excluded, setExcluded] = useState<string[]>([]);
   const { isFavorite, toggle } = useFavorites();
   // 把使用者自己的口袋名單（Firestore）帶進產生請求，與共用 catalog 合併
-  const { places: pocketList } = usePocketList();
+  const { places: pocketList, loading: pocketLoading } = usePocketList();
+  const [waitedOut, setWaitedOut] = useState(false);
 
   const district = searchParams.get("district") ?? "不限";
   const typeParam = searchParams.get("type") ?? "all";
-  // useMemo 穩定參考：types 由 typeParam 衍生，避免每次 render 產生新陣列
-  // 而讓下方 useCallback / effect 反覆重建（無限 fetch）。
-  const types = useMemo(() => typeParam.split(",").filter(Boolean), [typeParam]);
+  const types = typeParam.split(",").filter(Boolean);
   const setting = searchParams.get("setting") ?? "both";
 
-  const fetchItineraries = useCallback(
-    async (excludeIds: string[]) => {
-      setLoading(true);
-      try {
-        const res = await fetch("/api/generate", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            district,
-            type: types,
-            setting,
-            exclude: excludeIds,
-            pocketList,
-          }),
-        });
-        const data = await res.json();
-        setItineraries(data.itineraries);
-      } catch {
-        setItineraries([]);
-      } finally {
-        setLoading(false);
-      }
-    },
-    [district, types, setting, pocketList]
+  // 換條件時從頭來過；「再給我一組」與「重試」則改變 exclude / attempt
+  const queryKey = JSON.stringify([district, typeParam, setting]);
+  const [shuffled, setShuffled] = useState<{ queryKey: string; exclude: string[]; attempt: number }>(
+    { queryKey, exclude: [], attempt: 0 }
   );
+  const { exclude, attempt } =
+    shuffled.queryKey === queryKey ? shuffled : { exclude: [], attempt: 0 };
+
+  // 結果帶著它所屬請求的 key；key 對不上就是還在載入，不需要另外的 loading 狀態
+  const requestKey = JSON.stringify([queryKey, exclude, attempt]);
+  const [result, setResult] = useState<Result | null>(null);
+  const loading = result?.key !== requestKey;
+  const itineraries = loading ? [] : result.itineraries;
 
   useEffect(() => {
-    // 條件或口袋名單變動時重抓，需同步切回 loading 才會顯示 skeleton。
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchItineraries([]);
-  }, [fetchItineraries]);
+    const timer = setTimeout(() => setWaitedOut(true), POCKET_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // 讀取當下最新的條件與口袋名單，但不因口袋名單變動而重送
+  const generate = useEffectEvent(async (signal: AbortSignal): Promise<Itinerary[]> => {
+    const res = await fetch("/api/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ district, type: types, setting, exclude, pocketList }),
+      signal,
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return (await res.json()).itineraries;
+  });
+
+  // 等口袋名單就緒才送出，且每組條件只送一次；條件改變時取消前一個請求，
+  // 避免較慢的舊回應蓋掉新的。
+  const ready = !pocketLoading || waitedOut;
+  useEffect(() => {
+    if (!ready) return;
+    const controller = new AbortController();
+    const finish = (itineraries: Itinerary[], failed: boolean) => {
+      if (!controller.signal.aborted) setResult({ key: requestKey, itineraries, failed });
+    };
+    generate(controller.signal).then(
+      (itineraries) => finish(itineraries, false),
+      () => finish([], true)
+    );
+    return () => controller.abort();
+  }, [ready, requestKey]);
 
   const handleShuffle = () => {
-    const currentIds = itineraries.flatMap((it) =>
-      it.places.map((p) => p.id)
-    );
-    const newExcluded = [...excluded, ...currentIds];
-    setExcluded(newExcluded);
-    fetchItineraries(newExcluded);
+    const currentIds = itineraries.flatMap((it) => it.places.map((p) => p.id));
+    setShuffled({ queryKey, exclude: [...exclude, ...currentIds], attempt });
   };
+
+  const handleRetry = () => setShuffled({ queryKey, exclude, attempt: attempt + 1 });
 
   return (
     <main className="flex flex-1 flex-col items-center px-4 py-8">
@@ -111,11 +125,22 @@ function ResultContent() {
               />
             ))}
           </div>
+        ) : result.failed ? (
+          <div className="py-16 text-center text-gray-400">
+            <p className="text-lg">載入失敗</p>
+            <p className="mt-2 text-sm">請確認網路連線後再試一次</p>
+            <button
+              onClick={handleRetry}
+              className="mt-4 inline-block rounded-full bg-gray-900 px-6 py-2 text-white"
+            >
+              重試
+            </button>
+          </div>
         ) : itineraries.length === 0 ? (
           <div className="py-16 text-center text-gray-400">
             <p className="text-lg">找不到符合條件的行程</p>
             <p className="mt-2 text-sm">
-              試試放寬條件，或先點「同步資料」抓取最新展覽/電影
+              試試放寬地點或類型
             </p>
             <Link
               href="/"
