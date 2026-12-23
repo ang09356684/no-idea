@@ -31,10 +31,10 @@ export function parseTixcraft(html: string): TixcraftRaw[] {
     if (seen.has(link)) continue;
     seen.add(link);
 
-    // Get context around this link (1000 chars after)
-    const start = match.index;
-    const end = Math.min(html.length, start + 1500);
-    const context = html.slice(start, end);
+    // 這張卡片的範圍：從這個連結到下一個「不同活動」的連結為止，缺欄位時才不會抓到下一張的
+    const rest = html.slice(match.index, match.index + 1500);
+    const nextCard = [...rest.matchAll(linkRegex)].find((m) => m[1] !== link);
+    const context = rest.slice(0, nextCard?.index);
 
     // Extract image
     const imgMatch = context.match(

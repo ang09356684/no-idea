@@ -33,10 +33,9 @@ export function parseAtmovies(html: string): AtmoviesRaw[] {
     const title = match[2].replace(/<[^>]*>/g, "").trim();
     if (!title || title.length < 2 || title.length > 80) continue;
 
-    // Look for date, duration, rating nearby
-    const start = Math.max(0, match.index - 200);
-    const end = Math.min(html.length, match.index + 300);
-    const context = html.slice(start, end);
+    // 日期 / 片長 / 分級在連結「之後」、同一個 <li> 內；不可往前看，會抓到上一部的日期
+    const after = html.slice(movieRegex.lastIndex, movieRegex.lastIndex + 1000);
+    const context = after.split(/<\/li>|<li\b|href="\/movie\/f/i)[0];
 
     const dateMatch = context.match(/(\d{4}\/\d{1,2}\/\d{1,2})/);
     const durationMatch = context.match(/\((\d+)分\)/);
