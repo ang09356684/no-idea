@@ -89,4 +89,14 @@ Firebase 13 的 breaking changes 都在 `@firebase/ai`，本專案只用 auth / 
 
 ## 結果
 
-_（實作完成後填寫）_
+完成日期：2026-12-23。S1–S5 全部完成。
+
+| # | 結果 |
+|---|---|
+| S1 | `npm audit --omit=dev`：13 → 0。完整 audit 剩 7 個 moderate，都來自只在開發時用的 `firebase-tools` |
+| S2 | `engines` 指定 26.x，兩支 workflow 同為 Node 26 |
+| S3 | 非 JSON、缺欄位回 400；缺地址的口袋項目正常產生行程（production build 實測） |
+| S4 | 匯入時壞項目略過並告知筆數；`javascript:` 網址移除（瀏覽器實測） |
+| S5 | 轉址到內網、其他網域、非標準埠、`file:` 都不會連線（單元測試）；`maps.app.goo.gl`、`share.google` 各一個真實連結仍能解析 |
+
+登入、最愛、口袋名單以 Firebase emulator 實測通過；真實 Google 帳號登入未在本機測試。
