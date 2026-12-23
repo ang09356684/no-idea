@@ -1,7 +1,9 @@
 import { readRawJson } from "@/lib/data";
 import { parseDateRange, taipeiToday } from "@/lib/dates";
+import { decodeEntities } from "@/lib/html";
 import { fetchText } from "@/lib/sync/http";
 import { syncSource } from "@/lib/sync/source";
+import { locateVenue } from "@/lib/sync/venues";
 import type { Place, SyncResult } from "@/types";
 
 const LIST_URL = "https://ticket.mna.com.tw/UTK0101_";
@@ -14,18 +16,6 @@ interface MnaRaw {
   venue: string; // 真實場館（來自詳情頁，必填，不留空/不杜撰）
   imageUrl?: string;
   link: string;
-}
-
-// Decode numeric and a few named HTML entities (頁面標題/內文為 hex entity 編碼)
-function decodeEntities(s: string): string {
-  return s
-    .replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(parseInt(d, 10)))
-    .replace(/&amp;/g, "&")
-    .replace(/&quot;/g, '"')
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&nbsp;/g, " ");
 }
 
 const VENUE_KW =
@@ -47,26 +37,6 @@ function extractVenues(html: string): string[] {
     if (!venues.includes(m[0])) venues.push(m[0]);
   }
   return venues;
-}
-
-// 場館 → 行政區（對應首頁篩選用）。對不到的回傳「其他」，城市篩選仍靠 address 字串比對
-function venueToDistrict(venue: string): string {
-  const map: [RegExp, string][] = [
-    // 臺中（放最前，避免被台北的泛用規則如「中山堂」誤判）
-    [/臺中國家歌劇院|臺中歌劇院/, "西屯區"],
-    [/臺中.*中山堂/, "中區"],
-    // 臺北
-    [/國家音樂廳|國家戲劇院|兩廳院|中山堂/, "中正區"],
-    [/流行音樂中心|南港展覽館|南港/, "南港區"],
-    [/小巨蛋|松菸|文創/, "松山區"],
-    [/世貿|國際會議中心|TICC|信義/, "信義區"],
-    [/表演藝術中心|故宮|士林/, "士林區"],
-  ];
-  for (const [re, d] of map) if (re.test(venue)) return d;
-  // 場館字串本身若已含「X區」直接採用（縣市前綴由 combine 的 normalizeDistrict 補上）
-  const m = venue.match(/(.{2,3}區)/);
-  if (m) return m[1];
-  return "其他";
 }
 
 type MnaListed = Omit<MnaRaw, "venue"> & { productId: string };
@@ -132,8 +102,7 @@ export function mnaPlaces(today: string = taipeiToday()): Place[] {
     type: "concert" as const,
     source: "mna",
     category: "indoor" as const,
-    address: item.venue, // 真實場館
-    district: venueToDistrict(item.venue),
+    ...locateVenue(item.venue),
     imageUrl: item.imageUrl,
     sourceUrl: item.link,
     ...parseDateRange(item.date, today),

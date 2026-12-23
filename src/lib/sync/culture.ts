@@ -1,5 +1,6 @@
 import type { Place, CultureRawItem } from "@/types";
 import { readRawJson } from "@/lib/data";
+import { concertOrMusic } from "@/lib/sync/classify";
 import { fetchJson } from "@/lib/sync/http";
 import { syncSource } from "@/lib/sync/source";
 import type { SyncResult } from "@/types";
@@ -8,10 +9,11 @@ const BASE_URL =
   "https://cloud.culture.tw/frontsite/trans/SearchShowAction.do?method=doFindTypeJ&category=";
 
 function isTaipei(item: CultureRawItem): boolean {
-  return (item.showInfo ?? []).some((s) => {
-    const loc = (s.location ?? "") + (s.locationName ?? "");
-    return loc.includes("臺北") || loc.includes("台北");
-  });
+  return (item.showInfo ?? []).some(isTaipeiShow);
+}
+
+function isTaipeiShow(s: CultureRawItem["showInfo"][number]): boolean {
+  return /[臺台]北/.test((s.location ?? "") + (s.locationName ?? ""));
 }
 
 function extractDistrict(address: string): string {
@@ -24,7 +26,8 @@ function toPlace(
   type: Place["type"],
   sourcePrefix: string
 ): Place {
-  const info = item.showInfo?.[0];
+  // 巡演的第一場不一定在台北，地址要取台北那一場
+  const info = item.showInfo?.find(isTaipeiShow) ?? item.showInfo?.[0];
   return {
     id: `${sourcePrefix}-${item.UID}`,
     name: item.title,
@@ -75,18 +78,12 @@ export function culturePlaces(): Place[] {
   return raw.map((item) => toPlace(item, "exhibition", "culture"));
 }
 
-const CONCERT_KEYWORDS = /演唱會|巡迴|Live|Tour|LIVE|音樂節|Festival/i;
-
-function isConcert(title: string): boolean {
-  return CONCERT_KEYWORDS.test(title);
-}
-
 export function cultureMusicPlaces(): Place[] {
   const raw: CultureRawItem[] = readRawJson("performances-music.json");
   return raw.map((item) =>
     toPlace(
       item,
-      isConcert(item.title) ? "concert" : "music",
+      concertOrMusic(item.title),
       "culture-music"
     )
   );

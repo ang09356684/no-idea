@@ -1,63 +1,59 @@
 import { readRawJson } from "@/lib/data";
+import { htmlToText } from "@/lib/html";
 import { fetchText } from "@/lib/sync/http";
+import { mapPool } from "@/lib/sync/pool";
 import { syncSource } from "@/lib/sync/source";
+import { locateFromText, type Location } from "@/lib/sync/venues";
 import type { Place, SyncResult } from "@/types";
 
 const LIST_URL = "https://www.kham.com.tw/application/UTK01/UTK0101_.aspx?Type=1";
 
-interface KhamRaw {
+interface KhamListed {
   title: string;
   link: string;
 }
 
-// Fetch Kham ticketing page, parse event names and PRODUCT_ID links
-export function parseKham(html: string): KhamRaw[] {
-  const items: KhamRaw[] = [];
-  const seen = new Set<string>();
+interface KhamRaw extends KhamListed {
+  location: Location;
+}
 
-  // Match anchor tags whose href contains PRODUCT_ID
-  const anchorRegex =
-    /<a[^>]*href="([^"]*PRODUCT_ID=[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi;
-  let match;
-
-  while ((match = anchorRegex.exec(html)) !== null) {
-    const link = match[1];
-    const productId = link.match(/PRODUCT_ID=([^&"]+)/)?.[1] ?? "";
-    if (!productId || seen.has(productId)) continue;
-    seen.add(productId);
-
-    // Strip HTML tags from anchor body to get the event name
-    const title = match[2].replace(/<[^>]*>/g, "").trim();
-    if (!title || title.length < 2) continue;
-
-    items.push({
-      title,
-      // href 多為相對路徑（如 ../UTK02/...）；用 new URL 以列表頁為基底正確解析，
-      // 避免字串相接產生 https://www.kham.com.tw../ 這種壞掉、會 404 的 URL。
-      link: new URL(link, LIST_URL).href,
-    });
+// 同一個 PRODUCT_ID 會出現多次：輪播圖的連結沒有文字，活動列表的才有標題，
+// 所以要看完全部連結再取標題，不能遇到第一個就算數。href 單雙引號都有。
+export function parseKham(html: string): KhamListed[] {
+  const byId = new Map<string, KhamListed>();
+  const anchors = html.matchAll(
+    /<a\b[^>]*href=["']([^"']*PRODUCT_ID=([A-Z0-9]+)[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi
+  );
+  for (const [, href, id, body] of anchors) {
+    const title = htmlToText(body);
+    if (byId.has(id) || title.length < 2) continue;
+    if (/^商品-|系統測試/.test(title)) continue; // 周邊商品、測試商品
+    // href 多為相對路徑（../UTK02/...），以列表頁為基底解析；去掉輪播連結尾端的 "#"
+    byId.set(id, { title, link: new URL(href.replace(/#$/, ""), LIST_URL).href });
   }
-
-  return items;
+  return [...byId.values()];
 }
 
 export function syncKham(): Promise<SyncResult> {
-  return syncSource("kham", "performances-kham.json", async () =>
-    parseKham(await fetchText(LIST_URL))
-  );
+  return syncSource("kham", "performances-kham.json", async () => {
+    const listed = parseKham(await fetchText(LIST_URL));
+    // 場館沒有結構化欄位，只能從標題與詳情頁內文判斷；詳情頁抓不到就只看標題
+    return mapPool(listed, 6, async (item): Promise<KhamRaw> => {
+      const body = await fetchText(item.link).then(htmlToText, () => "");
+      return { ...item, location: locateFromText(item.title, body) };
+    });
+  });
 }
 
-// Read raw Kham data and map to Place[]
 export function khamPlaces(): Place[] {
   const raw: KhamRaw[] = readRawJson("performances-kham.json");
   return raw.map((item, i) => ({
     id: `kham-${i}`,
     name: item.title,
-    type: "concert" as const,
+    type: /特展|展覽/.test(item.title) ? ("exhibition" as const) : ("concert" as const),
     source: "kham",
     category: "indoor" as const,
-    address: "台北市",
-    district: "不限",
+    ...item.location,
     sourceUrl: item.link,
     goodFor: "date" as const,
   }));

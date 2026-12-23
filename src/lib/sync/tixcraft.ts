@@ -2,6 +2,7 @@ import { readRawJson } from "@/lib/data";
 import { parseDateRange, taipeiToday } from "@/lib/dates";
 import { fetchText } from "@/lib/sync/http";
 import { syncSource } from "@/lib/sync/source";
+import { locateVenue } from "@/lib/sync/venues";
 import type { Place, SyncResult } from "@/types";
 
 const URL = "https://tixcraft.com/activity";
@@ -51,18 +52,17 @@ export function parseTixcraft(html: string): TixcraftRaw[] {
       /(\d{4}\/\d{2}\/\d{2}[^<]*(?:~[^<]*)?)/
     );
 
-    // Extract venue — typically a <div> after the date containing venue name
-    const venueKeywords =
-      /(?:小巨蛋|國家體育場|流行音樂中心|大巨蛋|Legacy|TICC|南港展覽館|高雄巨蛋|新莊體育館|台北國際會議中心|兩廳院|國家音樂廳|國家戲劇院|Zepp|ATT SHOW BOX)[^<]*/;
-    const venueMatch = context.match(venueKeywords);
+    // Venue: <div class="text-small text-med-light"> 高雄國家體育場(世運主場館) </div>
+    const venueMatch = context.match(/class="[^"]*text-med-light[^"]*"[^>]*>([^<]*)</);
 
     const title = titleMatch?.[1]?.trim() ?? "";
     if (!title || title.length < 3 || title === "Event Info") continue;
+    if (/專車|搭車/.test(title + (venueMatch?.[1] ?? ""))) continue; // 接駁車票，不是活動
 
     items.push({
       title,
       date: dateMatch?.[1]?.trim() ?? "",
-      venue: venueMatch?.[0]?.trim() ?? "",
+      venue: venueMatch?.[1]?.trim() ?? "",
       imageUrl: imgMatch?.[1],
       link: `https://tixcraft.com${link}`,
     });
@@ -77,57 +77,18 @@ export function syncTixcraft(): Promise<SyncResult> {
   );
 }
 
-function isTaipei(venue: string): boolean {
-  const taipeiVenues = [
-    "台北",
-    "臺北",
-    "小巨蛋",
-    "大巨蛋",
-    "TICC",
-    "Legacy",
-    "兩廳院",
-    "國家音樂廳",
-    "國家戲劇院",
-    "南港",
-    "Zepp",
-    "ATT SHOW",
-    "流行音樂中心",
-    "國際會議中心",
-  ];
-  return taipeiVenues.some((kw) => venue.includes(kw));
-}
-
-function venueToDistrict(venue: string): string {
-  if (venue.includes("小巨蛋")) return "松山區";
-  if (venue.includes("大巨蛋")) return "信義區";
-  if (venue.includes("南港")) return "南港區";
-  if (venue.includes("兩廳院") || venue.includes("國家音樂廳") || venue.includes("國家戲劇院"))
-    return "中正區";
-  if (venue.includes("流行音樂中心")) return "南港區";
-  return "不限";
-}
-
 export function tixcraftPlaces(today: string = taipeiToday()): Place[] {
   const raw: TixcraftRaw[] = readRawJson("performances-tixcraft.json");
-  return raw
-    .filter((item) => !item.venue || isTaipei(item.venue))
-    .map((item, i) => ({
-      id: `tixcraft-${i}`,
-      name: item.title,
-      type: "concert" as const,
-      source: "tixcraft",
-      category: "indoor" as const,
-      // 此來源已過濾為台北場館，但部分場館名（如「大巨蛋」）不含縣市字樣，
-      // 補上「臺北市」前綴，讓 combine 的 normalizeDistrict 能正確產生複合鍵
-      address: item.venue
-        ? /臺北|台北/.test(item.venue)
-          ? item.venue
-          : `臺北市${item.venue}`
-        : "臺北市",
-      district: venueToDistrict(item.venue),
-      imageUrl: item.imageUrl,
-      sourceUrl: item.link,
-      ...parseDateRange(item.date, today),
-      goodFor: "date" as const,
-    }));
+  return raw.map((item, i) => ({
+    id: `tixcraft-${i}`,
+    name: item.title,
+    type: "concert" as const,
+    source: "tixcraft",
+    category: "indoor" as const,
+    ...locateVenue(item.venue),
+    imageUrl: item.imageUrl,
+    sourceUrl: item.link,
+    ...parseDateRange(item.date, today),
+    goodFor: "date" as const,
+  }));
 }

@@ -16,6 +16,7 @@ import { mnaPlaces } from "@/lib/sync/mna";
 import { opentixPlaces } from "@/lib/sync/opentix";
 import { normalizeDistrict } from "@/lib/districts";
 import { normalizeForDedup } from "@/lib/dedup";
+import { isServed } from "@/lib/sync/venues";
 import type { Place, SyncResult } from "@/types";
 
 // 順序即去重時的優先順序：同名活動以先出現的來源為準
@@ -69,7 +70,7 @@ export function combineAllPlaces(
     if (resolved.carried > 0) carried[source] = resolved.carried;
     return resolved.places;
   })
-    .filter((p) => !isEnded(p, today))
+    .filter((p) => !isEnded(p, today) && isServed(p.address))
     .map((p) => ({
       // 跨縣市同名行政區對策 A：統一在此把各來源的 district 正規化成「縣市+區」複合鍵
       ...p,
