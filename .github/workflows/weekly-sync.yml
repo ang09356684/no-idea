@@ -28,9 +28,6 @@ jobs:
 
       - run: npm ci
 
-      # kktix 來源用 Playwright，需要 Chromium
-      - run: npx playwright install --with-deps chromium
-
       - run: npm run sync
 
       - name: Commit & push if data changed

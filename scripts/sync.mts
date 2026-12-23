@@ -21,7 +21,6 @@ import { syncEraTicket } from "@/lib/sync/era-ticket";
 import { syncKham } from "@/lib/sync/kham";
 import { syncMna } from "@/lib/sync/mna";
 import { syncOpentix } from "@/lib/sync/opentix";
-import { syncKktix } from "@/lib/sync/kktix";
 import { combineAllPlaces } from "@/lib/combine";
 import type { SyncResult } from "@/types";
 
@@ -45,10 +44,9 @@ const FAST_SOURCES: Source[] = [
   { name: "mna", fn: syncMna },
 ];
 
-// 較慢，序列跑：opentix 需抓大量頁面、kktix 用 Playwright（無頭瀏覽器）
+// 較慢，最後單獨跑：opentix 需抓大量詳情頁
 const SLOW_SOURCES: Source[] = [
   { name: "opentix", fn: syncOpentix },
-  { name: "kktix", fn: syncKktix },
 ];
 
 const TOTAL = FAST_SOURCES.length + SLOW_SOURCES.length;

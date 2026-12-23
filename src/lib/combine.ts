@@ -12,7 +12,6 @@ import { eraTicketPlaces } from "@/lib/sync/era-ticket";
 import { khamPlaces } from "@/lib/sync/kham";
 import { mnaPlaces } from "@/lib/sync/mna";
 import { opentixPlaces } from "@/lib/sync/opentix";
-import { kktixPlaces } from "@/lib/sync/kktix";
 import { normalizeDistrict } from "@/lib/districts";
 import { normalizeForDedup } from "@/lib/dedup";
 import type { Place } from "@/types";
@@ -34,7 +33,6 @@ export function combineAllPlaces(): Place[] {
     ...khamPlaces(),
     ...mnaPlaces(),
     ...opentixPlaces(),
-    ...kktixPlaces(),
   ];
 
   const movies = atmoviesPlaces();

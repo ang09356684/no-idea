@@ -13,7 +13,6 @@ export default function ConcertsPage() {
         "era-ticket": "年代售票",
         kham: "寬宏售票",
         opentix: "兩廳院",
-        kktix: "KKTIX",
       }}
       countLabel="場"
     />
