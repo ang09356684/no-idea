@@ -1,13 +1,4 @@
-import { fetchAndParseGmap, GmapFetchError } from "@/lib/gmap-parse";
-
-const ALLOWED_HOSTS = new Set([
-  "maps.app.goo.gl",
-  "goo.gl",
-  "share.google",
-  "www.google.com",
-  "maps.google.com",
-  "google.com",
-]);
+import { fetchAndParseGmap, GmapFetchError, isAllowedGmapUrl } from "@/lib/gmap-parse";
 
 // 手機 gmaps 分享按鈕的 clipboard 是「店名\n\nhttps://share.google/xxx」這種混合字串，
 // 從整段裡掃出第一個合法的 URL 再交給後續流程。
@@ -40,12 +31,12 @@ export async function POST(request: Request) {
     return Response.json({ error: "invalid-url" }, { status: 400 });
   }
 
-  if (!ALLOWED_HOSTS.has(parsed.hostname)) {
+  if (!isAllowedGmapUrl(parsed)) {
     return Response.json({ error: "not-google" }, { status: 400 });
   }
 
   if (
-    /(?:^|\.)google\.com$/.test(parsed.hostname) &&
+    /(?:^|\.)google\.com(?:\.tw)?$/.test(parsed.hostname) &&
     !parsed.pathname.startsWith("/maps")
   ) {
     return Response.json({ error: "not-google" }, { status: 400 });

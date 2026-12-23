@@ -19,6 +19,30 @@ const FETCH_HEADERS = {
 } as const;
 const FETCH_TIMEOUT_MS = 8000;
 const MAX_HTML_BYTES = 1.5 * 1024 * 1024;
+const MAX_REDIRECTS = 5;
+
+// 使用者貼的連結與之後每一跳轉址都只能到這些主機
+const ALLOWED_HOSTS = new Set([
+  "maps.app.goo.gl",
+  "goo.gl",
+  "share.google",
+  "google.com",
+  "www.google.com",
+  "maps.google.com",
+  "www.google.com.tw",
+  "maps.google.com.tw",
+  "consent.google.com",
+]);
+
+export function isAllowedGmapUrl(url: URL): boolean {
+  return (
+    (url.protocol === "https:" || url.protocol === "http:") &&
+    url.port === "" &&
+    url.username === "" &&
+    url.password === "" &&
+    ALLOWED_HOSTS.has(url.hostname)
+  );
+}
 
 export class GmapFetchError extends Error {
   constructor(public code: "fetch-failed" | "timeout" | "parse-failed") {
@@ -236,15 +260,27 @@ async function readBoundedText(res: Response): Promise<string> {
   return html;
 }
 
+// 手動跟轉址，每一跳都檢查主機，避免被帶去允許清單以外的地方（例如內網位址）
 async function fetchOnce(url: string, extraHeaders?: HeadersInit): Promise<{ html: string; finalUrl: string }> {
-  const res = await fetch(url, {
-    redirect: "follow",
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    headers: { ...FETCH_HEADERS, ...extraHeaders },
-  });
-  if (!res.ok) throw new GmapFetchError("fetch-failed");
-  const html = await readBoundedText(res);
-  return { html, finalUrl: res.url };
+  const signal = AbortSignal.timeout(FETCH_TIMEOUT_MS); // 所有轉址共用一個時限
+  let current = new URL(url);
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    if (!isAllowedGmapUrl(current)) throw new GmapFetchError("fetch-failed");
+    const res = await fetch(current, {
+      redirect: "manual",
+      signal,
+      headers: { ...FETCH_HEADERS, ...extraHeaders },
+    });
+    const location = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+    if (location) {
+      await res.body?.cancel();
+      current = new URL(location, current);
+      continue;
+    }
+    if (!res.ok) throw new GmapFetchError("fetch-failed");
+    return { html: await readBoundedText(res), finalUrl: current.href };
+  }
+  throw new GmapFetchError("fetch-failed");
 }
 
 export async function fetchAndParseGmap(url: string): Promise<GmapParseResult & { resolvedUrl: string }> {
