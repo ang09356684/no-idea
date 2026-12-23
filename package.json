@@ -10,23 +10,23 @@
     "sync": "tsx scripts/sync.mts"
   },
   "dependencies": {
-    "firebase": "^12.15.0",
-    "next": "16.2.2",
-    "react": "19.2.4",
-    "react-dom": "19.2.4"
+    "firebase": "^13.5.1",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@playwright/test": "^1.59.1",
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.2.2",
-    "firebase-tools": "^15.20.0",
-    "playwright": "^1.59.1",
-    "tailwindcss": "^4",
-    "tsx": "^4",
-    "typescript": "^5"
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "eslint-config-next": "16.5.3",
+    "firebase-tools": "^16.0.1",
+    "playwright": "^1.66.1",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3"
   }
 }

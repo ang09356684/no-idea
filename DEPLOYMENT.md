@@ -143,7 +143,7 @@ npm run dev            # http://localhost:3000（被占用會自動換 3001）
 ```
 
 - `.env.local` 直連**雲端 Firestore** → 本機和線上**共用同一份資料**（同一 Google 帳號到哪都看到同一份）。
-- 想完全離線、不碰雲端：`.env.local` 設 `NEXT_PUBLIC_USE_FIREBASE_EMULATOR=true`，並 `firebase emulators:start`（需安裝 Java + firebase-tools）。
+- 想完全離線、不碰雲端：`.env.local` 設 `NEXT_PUBLIC_USE_FIREBASE_EMULATOR=true`，並 `firebase emulators:start`（需安裝 Java 25 以上 + firebase-tools）。
 
 ---
 

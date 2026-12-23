@@ -59,6 +59,8 @@ function ResultContent() {
   );
 
   useEffect(() => {
+    // 條件或口袋名單變動時重抓，需同步切回 loading 才會顯示 skeleton。
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchItineraries([]);
   }, [fetchItineraries]);
 
