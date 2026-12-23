@@ -1,88 +1,57 @@
 import { readRawJson } from "@/lib/data";
+import { parseDateRange, taipeiToday } from "@/lib/dates";
+import { decodeEntities, htmlToText } from "@/lib/html";
 import { fetchText } from "@/lib/sync/http";
 import { syncSource } from "@/lib/sync/source";
 import type { Place, SyncResult } from "@/types";
 
-const URL = "https://www.huashan1914.com/w/huashan1914/exhibition";
+const LIST_URL = "https://www.huashan1914.com/exhibition";
+const MAX_PAGES = 8;
 
 interface HuashanRaw {
   title: string;
   dateRange: string;
-  startDate?: string;
-  endDate?: string;
   link: string;
   imageUrl?: string;
 }
 
-function parseDateRange(range: string): { start?: string; end?: string } {
-  // "2025.12.26 - 2026.04.06"
-  const parts = range.split("-").map((s) => s.trim().replaceAll(".", "-"));
-  return { start: parts[0], end: parts[1] };
-}
-
+// 卡片結構：
+// <article class="exhi-card"><a href="/exhibition/{slug}">
+//   <img src="/_ipx/…/https://files.huashan1914.com/…">
+//   <time>2026.12.24 - 2026.12.27</time><h3>標題</h3>
+// </a></article>
 export function parseHuashan(html: string): HuashanRaw[] {
   const items: HuashanRaw[] = [];
-  // Parse exhibition cards from HTML
-  // Pattern: title in heading tags, date ranges, links
-  const dateRegex = /(\d{4}\.\d{2}\.\d{2}\s*-\s*\d{4}\.\d{2}\.\d{2})/;
-  const imgRegex = /<img[^>]*src="([^"]*)"[^>]*>/i;
-  let match;
-
-  // Fallback: extract all links to exhibition detail pages
-  const linkRegex =
-    /href="(\/w\/huashan1914\/exhibition_[^"]*)"/gi;
-  const links = new Set<string>();
-  while ((match = linkRegex.exec(html)) !== null) {
-    links.add(match[1]);
-  }
-
-  // Extract titles - look for text near exhibition links
-  const sectionRegex =
-    /<li[^>]*>[\s\S]*?<a[^>]*href="(\/w\/huashan1914\/exhibition_[^"]*)"[^>]*>[\s\S]*?<\/li>/gi;
-  while ((match = sectionRegex.exec(html)) !== null) {
-    const section = match[0];
-    const link = match[1];
-    const titleMatch = section.match(
-      /<(?:p|h\d|div|span)[^>]*>((?:(?!<(?:p|h\d|div|span)).)*?(?:展|店|演|藝|節|祭|花|秀|光|影|畫|館|院|集)[\s\S]*?)<\/(?:p|h\d|div|span)>/
-    );
-    const dateMatch = section.match(dateRegex);
-    const imgMatch = section.match(imgRegex);
-
-    // Get clean text from section for title
-    const cleanText = section.replace(/<[^>]*>/g, "").trim();
-    const lines = cleanText
-      .split("\n")
-      .map((l) => l.trim())
-      .filter((l) => l.length > 2 && l.length < 100);
-
-    const title = titleMatch?.[1]?.trim() || lines[0] || "";
-    if (!title) continue;
-
-    const dates = dateMatch ? parseDateRange(dateMatch[1]) : {};
+  for (const card of html.split(/<article\b/).slice(1)) {
+    const href = card.match(/href="(\/exhibition\/[^"]+)"/)?.[1];
+    const title = htmlToText(card.match(/<h3[^>]*>([\s\S]*?)<\/h3>/)?.[1] ?? "");
+    if (!href || !title) continue;
+    const image = card.match(/\ssrc="[^"]*?(https:\/\/files\.huashan1914\.com\/[^"]+)"/)?.[1];
     items.push({
-      title: title.replace(/<[^>]*>/g, "").trim(),
-      dateRange: dateMatch?.[1] ?? "",
-      startDate: dates.start,
-      endDate: dates.end,
-      link: `https://www.huashan1914.com${link}`,
-      imageUrl: imgMatch
-        ? imgMatch[1].startsWith("http")
-          ? imgMatch[1]
-          : `https://www.huashan1914.com${imgMatch[1]}`
-        : undefined,
+      title,
+      dateRange: card.match(/<time[^>]*>([^<]*)<\/time>/)?.[1]?.trim() ?? "",
+      link: new URL(decodeEntities(href), LIST_URL).href,
+      imageUrl: image && decodeEntities(image),
     });
   }
-
   return items;
 }
 
 export function syncHuashan(): Promise<SyncResult> {
-  return syncSource("huashan", "exhibitions-huashan.json", async () =>
-    parseHuashan(await fetchText(URL))
-  );
+  return syncSource("huashan", "exhibitions-huashan.json", async () => {
+    const byLink = new Map<string, HuashanRaw>();
+    for (let page = 1; page <= MAX_PAGES; page++) {
+      const before = byLink.size;
+      for (const item of parseHuashan(await fetchText(`${LIST_URL}?page=${page}`))) {
+        byLink.set(item.link, item);
+      }
+      if (byLink.size === before) break; // 沒有新項目 = 已到最後一頁
+    }
+    return [...byLink.values()];
+  });
 }
 
-export function huashanPlaces(): Place[] {
+export function huashanPlaces(today: string = taipeiToday()): Place[] {
   const raw: HuashanRaw[] = readRawJson("exhibitions-huashan.json");
   return raw.map((item, i) => ({
     id: `huashan-${i}`,
@@ -94,8 +63,7 @@ export function huashanPlaces(): Place[] {
     district: "中正區",
     imageUrl: item.imageUrl,
     sourceUrl: item.link,
-    startDate: item.startDate,
-    endDate: item.endDate,
+    ...parseDateRange(item.dateRange, today),
     goodFor: "both" as const,
   }));
 }
