@@ -1,4 +1,6 @@
-import { writeRawJson, readRawJson } from "@/lib/data";
+import { readRawJson } from "@/lib/data";
+import { fetchText } from "@/lib/sync/http";
+import { syncSource } from "@/lib/sync/source";
 import type { Place, SyncResult } from "@/types";
 
 const URL = "https://www.twtc.com.tw/exhibition.aspx?p=menu1";
@@ -11,62 +13,55 @@ interface TwtcRaw {
   link?: string;
 }
 
-export async function syncTwtc(): Promise<SyncResult> {
-  try {
-    const res = await fetch(URL, { signal: AbortSignal.timeout(10000) });
-    const html = await res.text();
+export function parseTwtc(html: string): TwtcRaw[] {
+  const items: TwtcRaw[] = [];
 
-    const items: TwtcRaw[] = [];
-
-    // TWTC uses <table> with rows for each exhibition
-    // Each row: date | name | organizer | phone | venue
-    const rowRegex = /<tr[^>]*>[\s\S]*?<\/tr>/gi;
-    let match;
-    while ((match = rowRegex.exec(html)) !== null) {
-      const row = match[0];
-      const cellRegex = /<td[^>]*>([\s\S]*?)<\/td>/gi;
-      const cells: string[] = [];
-      let cellMatch;
-      while ((cellMatch = cellRegex.exec(row)) !== null) {
-        cells.push(cellMatch[1].replace(/<[^>]*>/g, "").trim());
-      }
-
-      // Expect: [date, name, organizer, phone, venue] or similar
-      if (cells.length < 3) continue;
-
-      const dateStr = cells[0];
-      const name = cells[1]
-        ?.replace(/\s+/g, " ")
-        .replace(/\s*more\s*$/i, "")
-        .trim();
-      if (!name || name.length < 2 || dateStr.includes("展出日期")) continue;
-
-      // Extract link if present
-      const linkMatch = row.match(/href="([^"]*)"/);
-
-      items.push({
-        title: name,
-        dateRange: dateStr,
-        organizer: cells[2] || undefined,
-        venue: cells.length >= 5 ? cells[4] : "世貿中心",
-        link: linkMatch
-          ? linkMatch[1].startsWith("http")
-            ? linkMatch[1]
-            : `https://www.twtc.com.tw/${linkMatch[1]}`
-          : undefined,
-      });
+  // TWTC uses <table> with rows for each exhibition
+  // Each row: date | name | organizer | phone | venue
+  const rowRegex = /<tr[^>]*>[\s\S]*?<\/tr>/gi;
+  let match;
+  while ((match = rowRegex.exec(html)) !== null) {
+    const row = match[0];
+    const cellRegex = /<td[^>]*>([\s\S]*?)<\/td>/gi;
+    const cells: string[] = [];
+    let cellMatch;
+    while ((cellMatch = cellRegex.exec(row)) !== null) {
+      cells.push(cellMatch[1].replace(/<[^>]*>/g, "").trim());
     }
 
-    writeRawJson("exhibitions-twtc.json", items);
-    return { source: "twtc", status: "success", count: items.length };
-  } catch (e) {
-    return {
-      source: "twtc",
-      status: "error",
-      count: 0,
-      error: e instanceof Error ? e.message : String(e),
-    };
+    // Expect: [date, name, organizer, phone, venue] or similar
+    if (cells.length < 3) continue;
+
+    const dateStr = cells[0];
+    const name = cells[1]
+      ?.replace(/\s+/g, " ")
+      .replace(/\s*more\s*$/i, "")
+      .trim();
+    if (!name || name.length < 2 || dateStr.includes("展出日期")) continue;
+
+    // Extract link if present
+    const linkMatch = row.match(/href="([^"]*)"/);
+
+    items.push({
+      title: name,
+      dateRange: dateStr,
+      organizer: cells[2] || undefined,
+      venue: cells.length >= 5 ? cells[4] : "世貿中心",
+      link: linkMatch
+        ? linkMatch[1].startsWith("http")
+          ? linkMatch[1]
+          : `https://www.twtc.com.tw/${linkMatch[1]}`
+        : undefined,
+    });
   }
+
+  return items;
+}
+
+export function syncTwtc(): Promise<SyncResult> {
+  return syncSource("twtc", "exhibitions-twtc.json", async () =>
+    parseTwtc(await fetchText(URL))
+  );
 }
 
 function venueToAddress(venue: string): string {

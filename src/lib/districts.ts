@@ -68,6 +68,7 @@ export function cityOf(address: string): string | null {
 // - 都判不出 → "其他"
 export function normalizeDistrict(address: string, district: string): string {
   if (district === "不限") return "不限";
+  if (placeDistrictKey(district)) return district; // 已是複合鍵（可重複套用）
   const city = cityOf(address);
   if (!city) return district || "其他";
 

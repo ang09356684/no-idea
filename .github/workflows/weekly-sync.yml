@@ -28,7 +28,8 @@ jobs:
 
       - run: npm ci
 
-      - run: npm run sync
+      - id: sync
+        run: npm run sync
 
       - name: Commit & push if data changed
         run: |
@@ -41,3 +42,12 @@ jobs:
             git commit -m "chore(data): weekly auto-sync"
             git push
           fi
+
+      # 能用的資料已經 commit；有來源失敗時讓 job 變紅，GitHub 會寄信通知
+      - name: Fail if any source failed
+        if: steps.sync.outputs.failed != ''
+        env:
+          FAILED: ${{ steps.sync.outputs.failed }}
+        run: |
+          echo "::error::來源同步失敗，已沿用上次的資料：$FAILED"
+          exit 1

@@ -1,4 +1,6 @@
-import { writeCombinedJson } from "@/lib/data";
+import { readCombinedPlaces, writeCombinedJson } from "@/lib/data";
+import { taipeiToday } from "@/lib/dates";
+import { resolveSource } from "@/lib/sync/carry-over";
 import { culturePlaces, cultureMusicPlaces, cultureTheaterPlaces } from "@/lib/sync/culture";
 import { huashanPlaces } from "@/lib/sync/huashan";
 import { songshanPlaces } from "@/lib/sync/songshan";
@@ -14,42 +16,59 @@ import { mnaPlaces } from "@/lib/sync/mna";
 import { opentixPlaces } from "@/lib/sync/opentix";
 import { normalizeDistrict } from "@/lib/districts";
 import { normalizeForDedup } from "@/lib/dedup";
-import type { Place } from "@/types";
+import type { Place, SyncResult } from "@/types";
 
-export function combineAllPlaces(): Place[] {
-  const exhibitions = [
-    ...culturePlaces(),
-    ...huashanPlaces(),
-    ...songshanPlaces(),
-    ...twtcPlaces(),
-    ...ntsecPlaces(),
-  ];
+// 順序即去重時的優先順序：同名活動以先出現的來源為準
+const SOURCES: { source: string; places: () => Place[] }[] = [
+  { source: "culture", places: culturePlaces },
+  { source: "huashan", places: huashanPlaces },
+  { source: "songshan", places: songshanPlaces },
+  { source: "twtc", places: twtcPlaces },
+  { source: "ntsec", places: ntsecPlaces },
+  { source: "culture-music", places: cultureMusicPlaces },
+  { source: "culture-theater", places: cultureTheaterPlaces },
+  { source: "tixcraft", places: tixcraftPlaces },
+  { source: "era-ticket", places: eraTicketPlaces },
+  { source: "kham", places: khamPlaces },
+  { source: "mna", places: mnaPlaces },
+  { source: "opentix", places: opentixPlaces },
+  { source: "atmovies", places: atmoviesPlaces },
+  { source: "taipei-attraction", places: taipeiAttractionPlaces },
+  { source: "taoyuan", places: taoyuanPlaces },
+];
+// 注意：餐廳/美食只來自「使用者自己的口袋名單」，存在各使用者的 Firestore，
+// 不在共用 catalog 裡；改在 generate 時由 client 帶入合併。
 
-  const performances = [
-    ...cultureMusicPlaces(),
-    ...cultureTheaterPlaces(),
-    ...tixcraftPlaces(),
-    ...eraTicketPlaces(),
-    ...khamPlaces(),
-    ...mnaPlaces(),
-    ...opentixPlaces(),
-  ];
+export interface CombineReport {
+  places: Place[];
+  /** 沿用舊資料的來源與筆數 */
+  carried: Record<string, number>;
+}
 
-  const movies = atmoviesPlaces();
+/**
+ * 彙整各來源 → 正規化 → 去重 → 寫出 data/combined。
+ * 這次同步失敗的來源不讀 raw（CI 上不存在、本機可能是舊的），改沿用上次出貨的資料。
+ */
+export function combineAllPlaces(
+  results: SyncResult[],
+  today: string = taipeiToday()
+): CombineReport {
+  const previous = readCombinedPlaces();
+  const failed = new Set(
+    results.filter((r) => r.status === "error").map((r) => r.source)
+  );
+  const carried: Record<string, number> = {};
 
-  const attractions = [
-    ...taipeiAttractionPlaces(),
-    ...taoyuanPlaces(),
-  ];
-
-  // 注意：餐廳/美食只來自「使用者自己的口袋名單」，現在存在各使用者的 Firestore，
-  // 不再是全域檔案，因此不在這裡併入共用 catalog；改在 generate 時由 client 帶入合併。
-  const all = [
-    ...exhibitions,
-    ...performances,
-    ...movies,
-    ...attractions,
-  ].map((p) => ({
+  const all = SOURCES.flatMap(({ source, places }) => {
+    const resolved = resolveSource({
+      fresh: failed.has(source) ? [] : places(),
+      previous: previous.filter((p) => p.source === source),
+      failed: failed.has(source),
+      today,
+    });
+    if (resolved.carried > 0) carried[source] = resolved.carried;
+    return resolved.places;
+  }).map((p) => ({
     // 跨縣市同名行政區對策 A：統一在此把各來源的 district 正規化成「縣市+區」複合鍵
     ...p,
     district: normalizeDistrict(p.address, p.district),
@@ -98,5 +117,5 @@ export function combineAllPlaces(): Place[] {
   );
   writeCombinedJson("all-places.json", deduped);
 
-  return deduped;
+  return { places: deduped, carried };
 }

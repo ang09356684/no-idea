@@ -1,4 +1,6 @@
-import { writeRawJson, readRawJson } from "@/lib/data";
+import { readRawJson } from "@/lib/data";
+import { fetchText } from "@/lib/sync/http";
+import { syncSource } from "@/lib/sync/source";
 import type { Place, SyncResult } from "@/types";
 
 const URL = "https://travel.tycg.gov.tw/open-api/zh-tw/Travel/Attraction";
@@ -69,27 +71,10 @@ function parseXmlAttractions(xml: string): TaoyuanRawAttraction[] {
   return results;
 }
 
-export async function syncTaoyuan(): Promise<SyncResult> {
-  try {
-    const res = await fetch(URL, { signal: AbortSignal.timeout(10000) });
-    const xml = await res.text();
-    const attractions = parseXmlAttractions(xml);
-
-    writeRawJson("attractions-taoyuan.json", attractions);
-
-    return {
-      source: "taoyuan",
-      status: "success",
-      count: attractions.length,
-    };
-  } catch (e) {
-    return {
-      source: "taoyuan",
-      status: "error",
-      count: 0,
-      error: e instanceof Error ? e.message : String(e),
-    };
-  }
+export function syncTaoyuan(): Promise<SyncResult> {
+  return syncSource("taoyuan", "attractions-taoyuan.json", async () =>
+    parseXmlAttractions(await fetchText(URL))
+  );
 }
 
 function guessCategory(

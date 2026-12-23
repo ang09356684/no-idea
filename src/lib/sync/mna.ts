@@ -1,4 +1,6 @@
-import { writeRawJson, readRawJson } from "@/lib/data";
+import { readRawJson } from "@/lib/data";
+import { fetchText } from "@/lib/sync/http";
+import { syncSource } from "@/lib/sync/source";
 import type { Place, SyncResult } from "@/types";
 
 const LIST_URL = "https://ticket.mna.com.tw/UTK0101_";
@@ -66,84 +68,59 @@ function venueToDistrict(venue: string): string {
   return "其他";
 }
 
-// Fetch MNA (年代旗下) 售票列表頁，再逐筆抓詳情頁取得真實場館
-export async function syncMna(): Promise<SyncResult> {
-  try {
-    const res = await fetch(LIST_URL, { signal: AbortSignal.timeout(10000) });
-    const html = await res.text();
+type MnaListed = Omit<MnaRaw, "venue"> & { productId: string };
 
-    // 先從列表頁解析 標題/日期/圖片/連結 與 PRODUCT_ID
-    const blockRegex =
-      /<a[^>]*href="([^"]*PRODUCT_ID=[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi;
-    const listed: {
-      productId: string;
-      title: string;
-      date: string;
-      imageUrl?: string;
-      link: string;
-    }[] = [];
-    const seen = new Set<string>();
-    let match;
-    while ((match = blockRegex.exec(html)) !== null) {
-      const link = match[1];
-      const block = match[2];
-      const productId = link.match(/PRODUCT_ID=([^&"]+)/)?.[1] ?? "";
-      if (!productId || seen.has(productId)) continue;
+// 從列表頁解析 標題/日期/圖片/連結 與 PRODUCT_ID
+export function parseMnaList(html: string): MnaListed[] {
+  const blockRegex =
+    /<a[^>]*href="([^"]*PRODUCT_ID=[^"]*)"[^>]*>([\s\S]*?)<\/a>/gi;
+  const listed: MnaListed[] = [];
+  const seen = new Set<string>();
+  let match;
+  while ((match = blockRegex.exec(html)) !== null) {
+    const link = match[1];
+    const block = match[2];
+    const productId = link.match(/PRODUCT_ID=([^&"]+)/)?.[1] ?? "";
+    if (!productId || seen.has(productId)) continue;
 
-      const titleMatch = block.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i); // banner anchor 無 h1
-      if (!titleMatch) continue;
-      const title = decodeEntities(titleMatch[1].replace(/<[^>]*>/g, "")).trim();
-      if (!title || title.length < 2) continue;
+    const titleMatch = block.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i); // banner anchor 無 h1
+    if (!titleMatch) continue;
+    const title = decodeEntities(titleMatch[1].replace(/<[^>]*>/g, "")).trim();
+    if (!title || title.length < 2) continue;
 
-      seen.add(productId);
-      const dateMatch = block.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i);
-      const imgMatch = block.match(/background-image:\s*url\(([^)]+)\)/i);
-      listed.push({
-        productId,
-        title,
-        date: dateMatch?.[1]?.replace(/<[^>]*>/g, "").trim() ?? "",
-        imageUrl: imgMatch?.[1]?.replace(/['"]/g, "").trim(),
-        link: link.startsWith("http")
-          ? link
-          : `https://ticket.mna.com.tw${link}`,
-      });
-    }
+    seen.add(productId);
+    const dateMatch = block.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i);
+    const imgMatch = block.match(/background-image:\s*url\(([^)]+)\)/i);
+    listed.push({
+      productId,
+      title,
+      date: dateMatch?.[1]?.replace(/<[^>]*>/g, "").trim() ?? "",
+      imageUrl: imgMatch?.[1]?.replace(/['"]/g, "").trim(),
+      link: link.startsWith("http")
+        ? link
+        : `https://ticket.mna.com.tw${link}`,
+    });
+  }
+  return listed;
+}
 
-    // 逐筆抓詳情頁取場館（並行）。場館是必要資訊：抓不到就不收錄，不留空/不杜撰。
-    // 一個節目若橫跨多個不同場館（巡演），每個場館各產生一筆
-    const items: MnaRaw[] = [];
-    await Promise.all(
-      listed.map(async (it) => {
+// 抓列表頁，再逐筆抓詳情頁取場館（並行）。場館是必要資訊：抓不到就不收錄，不留空/不杜撰。
+// 一個節目若橫跨多個不同場館（巡演），每個場館各產生一筆。輸出順序與列表一致。
+export function syncMna(): Promise<SyncResult> {
+  return syncSource("mna", "performances-mna.json", async () => {
+    const listed = parseMnaList(await fetchText(LIST_URL));
+    const perEvent = await Promise.all(
+      listed.map(async ({ productId, ...event }): Promise<MnaRaw[]> => {
         try {
-          const dres = await fetch(DETAIL_URL(it.productId), {
-            signal: AbortSignal.timeout(10000),
-          });
-          const venues = extractVenues(await dres.text());
-          for (const venue of venues) {
-            items.push({
-              title: it.title,
-              date: it.date,
-              venue,
-              imageUrl: it.imageUrl,
-              link: it.link,
-            });
-          }
+          const venues = extractVenues(await fetchText(DETAIL_URL(productId)));
+          return venues.map((venue) => ({ ...event, venue }));
         } catch {
-          // 詳情頁抓取失敗 → 略過該筆（不寫入無場館資料）
+          return []; // 詳情頁抓取失敗 → 略過該筆
         }
       })
     );
-
-    writeRawJson("performances-mna.json", items);
-    return { source: "mna", status: "success", count: items.length };
-  } catch (e) {
-    return {
-      source: "mna",
-      status: "error",
-      count: 0,
-      error: e instanceof Error ? e.message : String(e),
-    };
-  }
+    return perEvent.flat();
+  });
 }
 
 export function mnaPlaces(): Place[] {

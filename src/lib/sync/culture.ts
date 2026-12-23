@@ -1,5 +1,7 @@
 import type { Place, CultureRawItem } from "@/types";
-import { writeRawJson, readRawJson } from "@/lib/data";
+import { readRawJson } from "@/lib/data";
+import { fetchJson } from "@/lib/sync/http";
+import { syncSource } from "@/lib/sync/source";
 import type { SyncResult } from "@/types";
 
 const BASE_URL =
@@ -42,27 +44,15 @@ function toPlace(
   };
 }
 
-async function syncCategory(
+function syncCategory(
   category: number,
   filename: string,
   sourceName: string
 ): Promise<SyncResult> {
-  try {
-    const res = await fetch(`${BASE_URL}${category}`, { signal: AbortSignal.timeout(10000) });
-    const all: CultureRawItem[] = await res.json();
-    const taipei = all.filter(isTaipei);
-
-    writeRawJson(filename, taipei);
-
-    return { source: sourceName, status: "success", count: taipei.length };
-  } catch (e) {
-    return {
-      source: sourceName,
-      status: "error",
-      count: 0,
-      error: e instanceof Error ? e.message : String(e),
-    };
-  }
+  return syncSource(sourceName, filename, async () => {
+    const all = await fetchJson<CultureRawItem[]>(`${BASE_URL}${category}`);
+    return all.filter(isTaipei);
+  });
 }
 
 // category=6 展覽

@@ -8,6 +8,7 @@
  * 取代原本的 src/app/api/sync/route.ts（已移除），把 SSE 進度改成 CLI 輸出。
  * GitHub Action（.github/workflows/weekly-sync.yml）每週也跑這支。
  */
+import { appendFileSync } from "node:fs";
 import { syncCulture, syncCultureMusic, syncCultureTheater } from "@/lib/sync/culture";
 import { syncHuashan } from "@/lib/sync/huashan";
 import { syncSongshan } from "@/lib/sync/songshan";
@@ -51,32 +52,58 @@ const SLOW_SOURCES: Source[] = [
 
 const TOTAL = FAST_SOURCES.length + SLOW_SOURCES.length;
 
-// 單一來源失敗不影響其他來源（出錯時各 syncXxx 內部已 try/catch、不覆寫既有 raw）
-async function runSource({ name, fn }: Source): Promise<void> {
+// 已知會擋 GitHub Actions 機房 IP 的來源：失敗只警告，不讓 job 變紅。
+// 這些來源靠本機 `npm run sync` 更新。
+const CI_BLOCKED = new Set(["tixcraft"]);
+
+const inCI = process.env.GITHUB_ACTIONS === "true";
+
+// 單一來源失敗不影響其他來源（各 syncXxx 內部已 try/catch、不覆寫既有 raw）
+async function runSource({ name, fn }: Source): Promise<SyncResult> {
   const t0 = Date.now();
-  try {
-    const r = await fn();
-    const tag = r.status === "success" ? "✔" : "⚠";
-    console.log(`[sync] ${tag} ${name}: ${r.status} — ${r.count} items (${Date.now() - t0}ms)`);
-  } catch (e) {
-    console.error(`[sync] ✗ ${name}: FAILED — ${e instanceof Error ? e.message : String(e)}`);
+  const r = await fn();
+  const ms = Date.now() - t0;
+  if (r.status === "success") {
+    console.log(`[sync] ✔ ${name}: ${r.count} items (${ms}ms)`);
+  } else {
+    console.error(`[sync] ✗ ${name}: ${r.error} (${ms}ms)`);
   }
+  return r;
 }
 
 async function main(): Promise<void> {
   console.log(`[sync] start: ${TOTAL} sources`);
 
-  // fast 來源並行
-  await Promise.all(FAST_SOURCES.map(runSource));
-
-  // slow 來源序列（避免資源衝突）
+  // fast 來源並行，slow 來源序列（避免資源衝突）
+  const results = await Promise.all(FAST_SOURCES.map(runSource));
   for (const src of SLOW_SOURCES) {
-    await runSource(src);
+    results.push(await runSource(src));
   }
 
   // 彙整去重 → 寫出 data/combined/*.json
-  const all = combineAllPlaces();
-  console.log(`[sync] done: combined ${all.length} places → data/combined/*.json`);
+  const { places, carried } = combineAllPlaces(results);
+  for (const [source, count] of Object.entries(carried)) {
+    console.warn(`[sync] ↺ ${source}: 沿用上次的 ${count} 筆`);
+  }
+  console.log(`[sync] done: combined ${places.length} places → data/combined/*.json`);
+
+  reportFailures(results);
+}
+
+function reportFailures(results: SyncResult[]): void {
+  const failed = results.filter((r) => r.status === "error");
+  if (failed.length === 0) return;
+  console.error(`[sync] ${failed.length} 個來源失敗: ${failed.map((r) => r.source).join(", ")}`);
+  if (!inCI) return;
+
+  for (const r of failed) {
+    console.log(`::warning title=sync ${r.source} 失敗::${r.error}`);
+  }
+  // 資料仍要先 commit，所以這裡不 exit 1，改由 workflow 最後一步依此輸出判定失敗
+  const unexpected = failed.filter((r) => !CI_BLOCKED.has(r.source)).map((r) => r.source);
+  if (process.env.GITHUB_OUTPUT) {
+    appendFileSync(process.env.GITHUB_OUTPUT, `failed=${unexpected.join(",")}\n`);
+  }
 }
 
 main().catch((e) => {

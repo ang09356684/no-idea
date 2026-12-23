@@ -14,6 +14,8 @@ export interface Place {
   endDate?: string;
   goodFor: "date" | "solo" | "both";
   price?: string;
+  /** 來源同步失敗而沿用舊資料的起始日；正常同步的項目沒有這個欄位 */
+  staleSince?: string;
 }
 
 export type PlaceType =
