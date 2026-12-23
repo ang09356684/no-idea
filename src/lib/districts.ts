@@ -53,31 +53,57 @@ export function districtKey(city: string, district: string): string {
   return (CITY_FULL[city] ?? "") + district;
 }
 
-// address 字串中出現哪個城市關鍵字，回傳城市 key（台北/桃園/…），找不到回 null
+// 地址所在的「有行政區清單的」縣市 key（台北/桃園/…）；其他縣市或判不出回 null
 export function cityOf(address: string): string | null {
-  for (const city of Object.keys(CITY_KEYWORDS)) {
-    if (CITY_KEYWORDS[city].some((kw) => address.includes(kw))) return city;
+  const city = addressCity(address);
+  return city && city in CITY_DISTRICTS ? city : null;
+}
+
+/**
+ * 從地址找行政區（不含縣市前綴），找不到回 null。
+ * 限定在地址所屬縣市的清單內找，才不會把台中的大安區當成台北的。
+ */
+export function detectDistrict(address: string): string | null {
+  const city = cityOf(address);
+  if (!city) {
+    if (addressCity(address)) {
+      // 沒有清單的縣市（如新北）：取縣市後面的行政區字樣
+      return address.match(/[市縣](.{1,3}?[區鄉鎮市])/)?.[1] ?? null;
+    }
+    return firstDistrict(address, Object.values(CITY_DISTRICTS).flat());
   }
-  return null;
+  // 先去掉縣市全名，避免「臺中市中區」以外的字樣誤中
+  const rest = address.replace(/[臺台]北市|桃園市|宜蘭縣|[臺台]中市/, "");
+  return firstDistrict(rest, CITY_DISTRICTS[city]);
+}
+
+function firstDistrict(text: string, districts: string[]): string | null {
+  let best: string | null = null;
+  let bestAt = Infinity;
+  for (const d of districts) {
+    const at = text.indexOf(d);
+    if (at >= 0 && at < bestAt) {
+      best = d;
+      bestAt = at;
+    }
+  }
+  return best;
 }
 
 // 把各來源的 (address, 原始 district) 正規化成複合鍵。
-// - "不限" 原樣保留
-// - 能判定縣市且 district 是真實行政區 → "縣市全名 + 行政區"
-// - district 抓不到（"其他"/空）但 address 含行政區字樣 → 從 address 補
-// - 都判不出 → "其他"
+// - 已是複合鍵 → 原樣（可重複套用）
+// - 原始 district 是該縣市真實的行政區 → "縣市全名 + 行政區"
+// - 否則從 address 找（含舊版存成「不限」的口袋名單）
+// - 都判不出 → 保留 "不限"，其餘為 "其他"
 export function normalizeDistrict(address: string, district: string): string {
-  if (district === "不限") return "不限";
-  if (placeDistrictKey(district)) return district; // 已是複合鍵（可重複套用）
+  if (placeDistrictKey(district)) return district;
   const city = cityOf(address);
   if (!city) return district || "其他";
 
-  const isRealDistrict = /[區鄉鎮市]$/.test(district) && district !== "其他";
-  if (isRealDistrict) return CITY_FULL[city] + district;
-
-  const m = address.match(/[市縣](.{1,3}?[區鄉鎮市])/);
-  if (m) return CITY_FULL[city] + m[1];
-  return "其他";
+  if (CITY_DISTRICTS[city].includes(district)) return CITY_FULL[city] + district;
+  const detected = detectDistrict(address);
+  if (detected) return CITY_FULL[city] + detected;
+  return district === "不限" ? "不限" : "其他";
 }
 
 // 複合鍵去掉縣市前綴供顯示："臺北市大安區" → "大安區"
@@ -122,14 +148,21 @@ export const ALL_CITY_KEYWORDS: Record<string, string[]> = {
   連江: ["連江"],
 };
 
-// 地址中出現的縣市（全台），回傳正規化 key（台北/高雄/…）；判不出回 null。
-// 第一個命中者為準（地址通常以縣市開頭，極少同時含兩個縣市）。
-// 注意「台北」排在「台中/台南/台東」前，避免子字串誤判。
+// 地址所在的縣市（全台），回傳正規化 key（台北/高雄/…）；判不出回 null。
+// 取最先出現的縣市字樣：「桃園市中壢區台北路」是桃園，不是台北。
 export function addressCity(address: string): string | null {
-  for (const city of Object.keys(ALL_CITY_KEYWORDS)) {
-    if (ALL_CITY_KEYWORDS[city].some((kw) => address.includes(kw))) return city;
+  let best: string | null = null;
+  let bestAt = Infinity;
+  for (const [city, keywords] of Object.entries(ALL_CITY_KEYWORDS)) {
+    for (const kw of keywords) {
+      const at = address.indexOf(kw);
+      if (at >= 0 && at < bestAt) {
+        best = city;
+        bestAt = at;
+      }
+    }
   }
-  return null;
+  return best;
 }
 
 // place.district 若為「縣市+區」複合鍵則回傳該鍵，否則 null（"不限"/"其他" → null）。

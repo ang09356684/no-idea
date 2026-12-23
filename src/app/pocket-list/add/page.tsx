@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import type { PlaceType } from "@/types";
+import { detectDistrict } from "@/lib/districts";
 import { usePocketList } from "@/lib/usePocketList";
 import SignInGate from "@/components/SignInGate";
 
@@ -50,10 +51,7 @@ const CATEGORIES = [
 ] as const;
 
 function extractDistrict(address: string): string {
-  const match = address.match(
-    /(中正區|大安區|信義區|中山區|松山區|大同區|萬華區|士林區|北投區|文山區|南港區|內湖區|桃園區|中壢區|平鎮區|八德區|楊梅區|蘆竹區|龜山區|大園區|觀音區|新屋區|大溪區|龍潭區|復興區|宜蘭市|羅東鎮|蘇澳鎮|頭城鎮|礁溪鄉|壯圍鄉|員山鄉|冬山鄉|五結鄉|三星鄉|大同鄉|南澳鄉)/
-  );
-  return match ? match[1] : "不限";
+  return detectDistrict(address) ?? "不限";
 }
 
 export default function AddCustomPlacePage() {
