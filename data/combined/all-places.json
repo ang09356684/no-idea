@@ -8885,9 +8885,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fkcn42040494/",
-    "startDate": "2026-12-18",
+    "startDate": "2026-12-04",
     "goodFor": "both",
-    "price": "105分鐘"
+    "price": "123分鐘"
   },
   {
     "id": "atm-fhen32558705",
@@ -8898,9 +8898,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fhen32558705/",
-    "startDate": "2026-12-04",
+    "startDate": "2026-11-20",
     "goodFor": "both",
-    "price": "123分鐘"
+    "price": "158分鐘"
   },
   {
     "id": "atm-fgjp34384661",
@@ -8913,7 +8913,7 @@
     "sourceUrl": "https://www.atmovies.com.tw/movie/fgjp34384661/",
     "startDate": "2026-11-06",
     "goodFor": "both",
-    "price": "158分鐘"
+    "price": "135分鐘"
   },
   {
     "id": "atm-fhen38077943",
@@ -8924,9 +8924,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fhen38077943/",
-    "startDate": "2026-11-06",
+    "startDate": "2026-11-26",
     "goodFor": "both",
-    "price": "135分鐘"
+    "price": "109分鐘"
   },
   {
     "id": "atm-fsen40245429",
@@ -8937,9 +8937,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fsen40245429/",
-    "startDate": "2026-11-26",
+    "startDate": "2022-09-08",
     "goodFor": "both",
-    "price": "109分鐘"
+    "price": "125分鐘"
   },
   {
     "id": "atm-fcen52321555",
@@ -8950,9 +8950,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fcen52321555/",
-    "startDate": "2022-09-08",
+    "startDate": "2026-12-04",
     "goodFor": "both",
-    "price": "125分鐘"
+    "price": "107分鐘"
   },
   {
     "id": "atm-fdatm0895110",
@@ -8963,9 +8963,8 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fdatm0895110/",
-    "startDate": "2026-12-04",
-    "goodFor": "both",
-    "price": "107分鐘"
+    "startDate": "2000-12-16",
+    "goodFor": "both"
   },
   {
     "id": "atm-fcen65861795",
@@ -8976,7 +8975,7 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fcen65861795/",
-    "startDate": "2000-12-16",
+    "startDate": "2026-11-06",
     "goodFor": "both",
     "price": "90分鐘"
   },
@@ -8989,9 +8988,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fsko34380971/",
-    "startDate": "2026-11-06",
+    "startDate": "2026-12-11",
     "goodFor": "both",
-    "price": "90分鐘"
+    "price": "88分鐘"
   },
   {
     "id": "atm-fdjp93432573",
@@ -9002,9 +9001,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fdjp93432573/",
-    "startDate": "2026-12-11",
+    "startDate": "2026-11-06",
     "goodFor": "both",
-    "price": "88分鐘"
+    "price": "93分鐘"
   },
   {
     "id": "atm-fscmb7073695",
@@ -9015,9 +9014,8 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fscmb7073695/",
-    "startDate": "2026-11-06",
     "goodFor": "both",
-    "price": "93分鐘"
+    "price": "117分鐘"
   },
   {
     "id": "atm-fhjp30476486",
@@ -9030,7 +9028,7 @@
     "sourceUrl": "https://www.atmovies.com.tw/movie/fhjp30476486/",
     "startDate": "2024-04-12",
     "goodFor": "both",
-    "price": "117分鐘"
+    "price": "100分鐘"
   },
   {
     "id": "atm-fuatm0853020",
@@ -9041,9 +9039,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fuatm0853020/",
-    "startDate": "2024-04-12",
+    "startDate": "2021-07-14",
     "goodFor": "both",
-    "price": "100分鐘"
+    "price": "148分鐘"
   },
   {
     "id": "atm-fnja28551050",
@@ -9054,9 +9052,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fnja28551050/",
-    "startDate": "2021-07-14",
+    "startDate": "2026-12-04",
     "goodFor": "both",
-    "price": "148分鐘"
+    "price": "110分鐘"
   },
   {
     "id": "atm-fyen45368240",
@@ -9069,7 +9067,7 @@
     "sourceUrl": "https://www.atmovies.com.tw/movie/fyen45368240/",
     "startDate": "2026-12-04",
     "goodFor": "both",
-    "price": "110分鐘"
+    "price": "174分鐘"
   },
   {
     "id": "atm-fscn37566261",
@@ -9080,9 +9078,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fscn37566261/",
-    "startDate": "2026-12-04",
+    "startDate": "2026-11-27",
     "goodFor": "both",
-    "price": "174分鐘"
+    "price": "96分鐘"
   },
   {
     "id": "atm-fven32432428",
@@ -9093,9 +9091,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fven32432428/",
-    "startDate": "2026-11-27",
+    "startDate": "2026-12-04",
     "goodFor": "both",
-    "price": "96分鐘"
+    "price": "110分鐘"
   },
   {
     "id": "atm-fien11995650",
@@ -9108,7 +9106,7 @@
     "sourceUrl": "https://www.atmovies.com.tw/movie/fien11995650/",
     "startDate": "2026-12-04",
     "goodFor": "both",
-    "price": "110分鐘"
+    "price": "128分鐘"
   },
   {
     "id": "atm-fyjp41293380",
@@ -9121,7 +9119,7 @@
     "sourceUrl": "https://www.atmovies.com.tw/movie/fyjp41293380/",
     "startDate": "2026-12-04",
     "goodFor": "both",
-    "price": "128分鐘"
+    "price": "96分鐘"
   },
   {
     "id": "atm-fbes35511966",
@@ -9132,9 +9130,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fbes35511966/",
-    "startDate": "2026-12-04",
+    "startDate": "2026-11-20",
     "goodFor": "both",
-    "price": "96分鐘"
+    "price": "160分鐘"
   },
   {
     "id": "atm-fmjp38864557",
@@ -9147,7 +9145,7 @@
     "sourceUrl": "https://www.atmovies.com.tw/movie/fmjp38864557/",
     "startDate": "2026-11-20",
     "goodFor": "both",
-    "price": "160分鐘"
+    "price": "79分鐘"
   },
   {
     "id": "atm-fmjp46023662",
@@ -9158,9 +9156,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fmjp46023662/",
-    "startDate": "2026-11-20",
+    "startDate": "2026-12-11",
     "goodFor": "both",
-    "price": "79分鐘"
+    "price": "127分鐘"
   },
   {
     "id": "atm-fmfr28821371",
@@ -9173,7 +9171,7 @@
     "sourceUrl": "https://www.atmovies.com.tw/movie/fmfr28821371/",
     "startDate": "2026-12-11",
     "goodFor": "both",
-    "price": "127分鐘"
+    "price": "88分鐘"
   },
   {
     "id": "atm-ffen34966140",
@@ -9184,9 +9182,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/ffen34966140/",
-    "startDate": "2026-12-11",
+    "startDate": "2026-11-27",
     "goodFor": "both",
-    "price": "88分鐘"
+    "price": "105分鐘"
   },
   {
     "id": "atm-fden90066993",
@@ -9199,7 +9197,7 @@
     "sourceUrl": "https://www.atmovies.com.tw/movie/fden90066993/",
     "startDate": "2026-11-27",
     "goodFor": "both",
-    "price": "105分鐘"
+    "price": "114分鐘"
   },
   {
     "id": "atm-feen34347792",
@@ -9212,7 +9210,7 @@
     "sourceUrl": "https://www.atmovies.com.tw/movie/feen34347792/",
     "startDate": "2026-11-27",
     "goodFor": "both",
-    "price": "114分鐘"
+    "price": "102分鐘"
   },
   {
     "id": "atm-fwcn36563084",
@@ -9223,9 +9221,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fwcn36563084/",
-    "startDate": "2026-11-27",
+    "startDate": "2026-11-20",
     "goodFor": "both",
-    "price": "102分鐘"
+    "price": "96分鐘"
   },
   {
     "id": "atm-frjp39927807",
@@ -9236,9 +9234,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/frjp39927807/",
-    "startDate": "2026-11-20",
+    "startDate": "2026-11-06",
     "goodFor": "both",
-    "price": "96分鐘"
+    "price": "118分鐘"
   },
   {
     "id": "atm-fwcn39673991",
@@ -9249,9 +9247,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fwcn39673991/",
-    "startDate": "2026-11-06",
+    "startDate": "2026-12-04",
     "goodFor": "both",
-    "price": "118分鐘"
+    "price": "100分鐘"
   },
   {
     "id": "atm-ftko33317763",
@@ -9264,7 +9262,7 @@
     "sourceUrl": "https://www.atmovies.com.tw/movie/ftko33317763/",
     "startDate": "2026-12-04",
     "goodFor": "both",
-    "price": "100分鐘"
+    "price": "107分鐘"
   },
   {
     "id": "atm-fujp39931233",
@@ -9275,9 +9273,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fujp39931233/",
-    "startDate": "2026-12-04",
+    "startDate": "2026-11-20",
     "goodFor": "both",
-    "price": "107分鐘"
+    "price": "118分鐘"
   },
   {
     "id": "atm-fnko43663820",
@@ -9288,9 +9286,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fnko43663820/",
-    "startDate": "2026-11-20",
+    "startDate": "2026-12-11",
     "goodFor": "both",
-    "price": "118分鐘"
+    "price": "72分鐘"
   },
   {
     "id": "atm-fojp39112665",
@@ -9301,9 +9299,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fojp39112665/",
-    "startDate": "2026-12-11",
+    "startDate": "2026-12-04",
     "goodFor": "both",
-    "price": "72分鐘"
+    "price": "122分鐘"
   },
   {
     "id": "atm-fbcn49610505",
@@ -9314,9 +9312,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fbcn49610505/",
-    "startDate": "2026-12-04",
+    "startDate": "2026-11-20",
     "goodFor": "both",
-    "price": "122分鐘"
+    "price": "89分鐘"
   },
   {
     "id": "atm-frjp38652027",
@@ -9327,9 +9325,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/frjp38652027/",
-    "startDate": "2026-11-20",
+    "startDate": "2026-11-13",
     "goodFor": "both",
-    "price": "89分鐘"
+    "price": "103分鐘"
   },
   {
     "id": "atm-fwjp44090388",
@@ -9340,9 +9338,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fwjp44090388/",
-    "startDate": "2026-11-13",
+    "startDate": "2026-10-30",
     "goodFor": "both",
-    "price": "103分鐘"
+    "price": "99分鐘"
   },
   {
     "id": "atm-fecn79633166",
@@ -9355,7 +9353,7 @@
     "sourceUrl": "https://www.atmovies.com.tw/movie/fecn79633166/",
     "startDate": "2026-10-30",
     "goodFor": "both",
-    "price": "99分鐘"
+    "price": "108分鐘"
   },
   {
     "id": "atm-fsjp92458256",
@@ -9366,9 +9364,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fsjp92458256/",
-    "startDate": "2026-10-30",
+    "startDate": "2026-10-08",
     "goodFor": "both",
-    "price": "108分鐘"
+    "price": "100分鐘"
   },
   {
     "id": "atm-fnjp39026173",
@@ -9379,9 +9377,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fnjp39026173/",
-    "startDate": "2026-10-08",
+    "startDate": "2026-07-31",
     "goodFor": "both",
-    "price": "100分鐘"
+    "price": "99分鐘"
   },
   {
     "id": "atm-fben29355194",
@@ -9392,9 +9390,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fben29355194/",
-    "startDate": "2026-07-31",
+    "startDate": "2026-12-11",
     "goodFor": "both",
-    "price": "99分鐘"
+    "price": "95分鐘"
   },
   {
     "id": "atm-faen29634374",
@@ -9405,9 +9403,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/faen29634374/",
-    "startDate": "2026-12-11",
+    "startDate": "2026-12-04",
     "goodFor": "both",
-    "price": "95分鐘"
+    "price": "86分鐘"
   },
   {
     "id": "atm-fbcn48376112",
@@ -9420,7 +9418,7 @@
     "sourceUrl": "https://www.atmovies.com.tw/movie/fbcn48376112/",
     "startDate": "2026-12-04",
     "goodFor": "both",
-    "price": "86分鐘"
+    "price": "95分鐘"
   },
   {
     "id": "atm-faar29344894",
@@ -9431,9 +9429,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/faar29344894/",
-    "startDate": "2026-12-04",
+    "startDate": "2026-11-27",
     "goodFor": "both",
-    "price": "95分鐘"
+    "price": "145分鐘"
   },
   {
     "id": "atm-fmen14717106",
@@ -9446,7 +9444,7 @@
     "sourceUrl": "https://www.atmovies.com.tw/movie/fmen14717106/",
     "startDate": "2026-11-27",
     "goodFor": "both",
-    "price": "145分鐘"
+    "price": "77分鐘"
   },
   {
     "id": "atm-ftcn44934439",
@@ -9457,9 +9455,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/ftcn44934439/",
-    "startDate": "2026-11-27",
+    "startDate": "2026-11-13",
     "goodFor": "both",
-    "price": "77分鐘"
+    "price": "111分鐘"
   },
   {
     "id": "atm-fajp39382917",
@@ -9470,9 +9468,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fajp39382917/",
-    "startDate": "2026-11-13",
+    "startDate": "2026-11-06",
     "goodFor": "both",
-    "price": "111分鐘"
+    "price": "89分鐘"
   },
   {
     "id": "atm-ftjp43691434",
@@ -9483,9 +9481,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/ftjp43691434/",
-    "startDate": "2026-11-06",
+    "startDate": "2026-10-30",
     "goodFor": "both",
-    "price": "89分鐘"
+    "price": "116分鐘"
   },
   {
     "id": "atm-frin58178634",
@@ -9498,7 +9496,7 @@
     "sourceUrl": "https://www.atmovies.com.tw/movie/frin58178634/",
     "startDate": "2026-10-30",
     "goodFor": "both",
-    "price": "116分鐘"
+    "price": "180分鐘"
   },
   {
     "id": "atm-fjfr36955518",
@@ -9509,9 +9507,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fjfr36955518/",
-    "startDate": "2026-10-30",
+    "startDate": "2026-10-23",
     "goodFor": "both",
-    "price": "180分鐘"
+    "price": "85分鐘"
   },
   {
     "id": "atm-fgjp43636575",
@@ -9522,9 +9520,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fgjp43636575/",
-    "startDate": "2026-10-23",
+    "startDate": "2026-10-16",
     "goodFor": "both",
-    "price": "85分鐘"
+    "price": "61分鐘"
   },
   {
     "id": "atm-fmtw40283487",
@@ -9535,9 +9533,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fmtw40283487/",
-    "startDate": "2026-10-16",
+    "startDate": "2024-06-07",
     "goodFor": "both",
-    "price": "61分鐘"
+    "price": "105分鐘"
   },
   {
     "id": "atm-fpde21440266",
@@ -9548,9 +9546,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fpde21440266/",
-    "startDate": "2024-06-07",
+    "startDate": "2022-06-03",
     "goodFor": "both",
-    "price": "105分鐘"
+    "price": "103分鐘"
   },
   {
     "id": "atm-fahk30032422",
@@ -9561,9 +9559,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fahk30032422/",
-    "startDate": "2022-06-03",
+    "startDate": "2019-12-20",
     "goodFor": "both",
-    "price": "103分鐘"
+    "price": "113分鐘"
   },
   {
     "id": "atm-fratm0874224",
@@ -9574,9 +9572,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fratm0874224/",
-    "startDate": "2019-12-20",
+    "startDate": "2016-07-22",
     "goodFor": "both",
-    "price": "113分鐘"
+    "price": "100分鐘"
   },
   {
     "id": "atm-flch41533117",
@@ -9587,9 +9585,9 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/flch41533117/",
-    "startDate": "2016-07-22",
+    "startDate": "2011-03-11",
     "goodFor": "both",
-    "price": "100分鐘"
+    "price": "132分鐘"
   },
   {
     "id": "atm-flen37600137",
@@ -9600,9 +9598,8 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/flen37600137/",
-    "startDate": "2011-03-11",
     "goodFor": "both",
-    "price": "132分鐘"
+    "price": "30分鐘"
   },
   {
     "id": "atm-fija78273659",
@@ -9614,7 +9611,7 @@
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fija78273659/",
     "goodFor": "both",
-    "price": "30分鐘"
+    "price": "37分鐘"
   },
   {
     "id": "atm-fifr76847984",
@@ -9625,8 +9622,7 @@
     "address": "全台各大影城",
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fifr76847984/",
-    "goodFor": "both",
-    "price": "37分鐘"
+    "goodFor": "both"
   },
   {
     "id": "atm-fafr47695226",
@@ -9650,7 +9646,7 @@
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fcen78453694/",
     "goodFor": "both",
-    "price": "97分鐘"
+    "price": "20分鐘"
   },
   {
     "id": "atm-fpen51643780",
@@ -9662,7 +9658,7 @@
     "district": "不限",
     "sourceUrl": "https://www.atmovies.com.tw/movie/fpen51643780/",
     "goodFor": "both",
-    "price": "20分鐘"
+    "price": "26分鐘"
   },
   {
     "id": "tpa-001",
