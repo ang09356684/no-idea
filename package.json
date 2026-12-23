@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "sync": "tsx scripts/sync.mts"
+    "sync": "tsx scripts/sync.mts",
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test 'tests/**/*.test.ts'"
   },
   "dependencies": {
     "firebase": "^13.5.1",
