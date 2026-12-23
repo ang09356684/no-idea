@@ -1,6 +1,7 @@
 import { readRawJson } from "@/lib/data";
 import { parseDateRange, taipeiToday } from "@/lib/dates";
 import { decodeEntities } from "@/lib/html";
+import { stablePlaceId } from "@/lib/placeId";
 import { fetchText } from "@/lib/sync/http";
 import { syncSource } from "@/lib/sync/source";
 import { locateVenue } from "@/lib/sync/venues";
@@ -96,8 +97,8 @@ export function syncMna(): Promise<SyncResult> {
 
 export function mnaPlaces(today: string = taipeiToday()): Place[] {
   const raw: MnaRaw[] = readRawJson("performances-mna.json");
-  return raw.map((item, i) => ({
-    id: `mna-${i}`,
+  return raw.map((item) => ({
+    id: stablePlaceId({ source: "mna", name: item.title, sourceUrl: item.link }),
     name: item.title,
     type: "concert" as const,
     source: "mna",

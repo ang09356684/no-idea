@@ -1,6 +1,7 @@
 import { readRawJson } from "@/lib/data";
 import { parseDateRange, taipeiToday } from "@/lib/dates";
 import { decodeEntities, htmlToText } from "@/lib/html";
+import { stablePlaceId } from "@/lib/placeId";
 import { fetchText } from "@/lib/sync/http";
 import { syncSource } from "@/lib/sync/source";
 import type { Place, SyncResult } from "@/types";
@@ -53,8 +54,8 @@ export function syncHuashan(): Promise<SyncResult> {
 
 export function huashanPlaces(today: string = taipeiToday()): Place[] {
   const raw: HuashanRaw[] = readRawJson("exhibitions-huashan.json");
-  return raw.map((item, i) => ({
-    id: `huashan-${i}`,
+  return raw.map((item) => ({
+    id: stablePlaceId({ source: "huashan", name: item.title, sourceUrl: item.link }),
     name: item.title,
     type: "exhibition" as const,
     source: "huashan",

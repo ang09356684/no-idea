@@ -2,6 +2,7 @@ import { readRawJson } from "@/lib/data";
 import { taipeiToday } from "@/lib/dates";
 import { decodeEntities, htmlToText } from "@/lib/html";
 import { typeFromCategory } from "@/lib/sync/classify";
+import { stablePlaceId } from "@/lib/placeId";
 import { fetchText } from "@/lib/sync/http";
 import { mapPool } from "@/lib/sync/pool";
 import { syncSource } from "@/lib/sync/source";
@@ -102,7 +103,7 @@ function locate(s: OpentixSession) {
 
 export function opentixPlaces(today: string = taipeiToday()): Place[] {
   const raw: OpentixRaw[] = readRawJson("performances-opentix.json");
-  return raw.flatMap((item, i) => {
+  return raw.flatMap((item) => {
     const type = typeFromCategory(item.category, item.title);
     const picked = pickSessions(
       item.sessions.map((s) => ({
@@ -114,7 +115,7 @@ export function opentixPlaces(today: string = taipeiToday()): Place[] {
     );
     if (!type || !picked) return [];
     return {
-      id: `opentix-${i}`,
+      id: stablePlaceId({ source: "opentix", name: item.title, sourceUrl: item.link }),
       name: item.title,
       type,
       source: "opentix",

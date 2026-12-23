@@ -2,6 +2,7 @@ import { readRawJson } from "@/lib/data";
 import { parseDateRange, taipeiToday } from "@/lib/dates";
 import { htmlToText } from "@/lib/html";
 import { typeFromCategory } from "@/lib/sync/classify";
+import { stablePlaceId } from "@/lib/placeId";
 import { fetchText } from "@/lib/sync/http";
 import { mapPool } from "@/lib/sync/pool";
 import { syncSource } from "@/lib/sync/source";
@@ -60,7 +61,7 @@ export function syncEraTicket(): Promise<SyncResult> {
 
 export function eraTicketPlaces(today: string = taipeiToday()): Place[] {
   const raw: EraRaw[] = readRawJson("performances-era.json");
-  return raw.flatMap((item, i) => {
+  return raw.flatMap((item) => {
     const type = typeFromCategory(item.category, item.title);
     const picked = pickSessions(
       item.sessions.map(({ date, venue }) => {
@@ -71,7 +72,7 @@ export function eraTicketPlaces(today: string = taipeiToday()): Place[] {
     );
     if (!type || !picked) return [];
     return {
-      id: `era-${i}`,
+      id: stablePlaceId({ source: "era-ticket", name: item.title, sourceUrl: item.link }),
       name: item.title,
       type,
       source: "era-ticket",

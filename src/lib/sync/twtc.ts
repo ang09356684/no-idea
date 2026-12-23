@@ -1,5 +1,6 @@
 import { readRawJson } from "@/lib/data";
 import { parseDateRange, taipeiToday } from "@/lib/dates";
+import { stablePlaceId } from "@/lib/placeId";
 import { fetchText } from "@/lib/sync/http";
 import { syncSource } from "@/lib/sync/source";
 import type { Place, SyncResult } from "@/types";
@@ -80,8 +81,8 @@ function venueToDistrict(venue: string): string {
 
 export function twtcPlaces(today: string = taipeiToday()): Place[] {
   const raw: TwtcRaw[] = readRawJson("exhibitions-twtc.json");
-  return raw.map((item, i) => ({
-    id: `twtc-${i}`,
+  return raw.map((item) => ({
+    id: stablePlaceId({ source: "twtc", name: item.title, sourceUrl: item.link }),
     name: item.title,
     type: "exhibition" as const,
     source: "twtc",

@@ -1,5 +1,6 @@
 import { readRawJson } from "@/lib/data";
 import { htmlToText } from "@/lib/html";
+import { stablePlaceId } from "@/lib/placeId";
 import { fetchText } from "@/lib/sync/http";
 import { mapPool } from "@/lib/sync/pool";
 import { syncSource } from "@/lib/sync/source";
@@ -47,8 +48,8 @@ export function syncKham(): Promise<SyncResult> {
 
 export function khamPlaces(): Place[] {
   const raw: KhamRaw[] = readRawJson("performances-kham.json");
-  return raw.map((item, i) => ({
-    id: `kham-${i}`,
+  return raw.map((item) => ({
+    id: stablePlaceId({ source: "kham", name: item.title, sourceUrl: item.link }),
     name: item.title,
     type: /特展|展覽/.test(item.title) ? ("exhibition" as const) : ("concert" as const),
     source: "kham",

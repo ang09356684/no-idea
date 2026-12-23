@@ -1,5 +1,6 @@
 import { readCombinedPlaces, writeCombinedJson } from "@/lib/data";
 import { isEnded, taipeiToday } from "@/lib/dates";
+import { stablePlaceId } from "@/lib/placeId";
 import { resolveSource } from "@/lib/sync/carry-over";
 import { culturePlaces, cultureMusicPlaces, cultureTheaterPlaces } from "@/lib/sync/culture";
 import { huashanPlaces } from "@/lib/sync/huashan";
@@ -54,7 +55,7 @@ export function combineAllPlaces(
   results: SyncResult[],
   today: string = taipeiToday()
 ): CombineReport {
-  const previous = readCombinedPlaces();
+  const previous = readCombinedPlaces().map((p) => ({ ...p, id: stablePlaceId(p) }));
   const failed = new Set(
     results.filter((r) => r.status === "error").map((r) => r.source)
   );

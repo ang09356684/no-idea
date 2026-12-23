@@ -1,5 +1,6 @@
 import { readRawJson } from "@/lib/data";
 import { parseDateRange, taipeiToday } from "@/lib/dates";
+import { stablePlaceId } from "@/lib/placeId";
 import { fetchText } from "@/lib/sync/http";
 import { syncSource } from "@/lib/sync/source";
 import type { Place, SyncResult } from "@/types";
@@ -77,8 +78,8 @@ function exhibitionPeriod(item: NtsecRaw, today: string) {
 
 export function ntsecPlaces(today: string = taipeiToday()): Place[] {
   const raw: NtsecRaw[] = readRawJson("exhibitions-ntsec.json");
-  return raw.map((item, i) => ({
-    id: `ntsec-${i}`,
+  return raw.map((item) => ({
+    id: stablePlaceId({ source: "ntsec", name: item.title, sourceUrl: item.link }),
     name: item.title,
     type: "exhibition" as const,
     source: "ntsec",

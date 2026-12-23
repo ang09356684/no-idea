@@ -1,5 +1,6 @@
 import { readRawJson } from "@/lib/data";
 import { parseDateRange, taipeiToday } from "@/lib/dates";
+import { stablePlaceId } from "@/lib/placeId";
 import { fetchText } from "@/lib/sync/http";
 import { syncSource } from "@/lib/sync/source";
 import type { Place, SyncResult } from "@/types";
@@ -65,8 +66,8 @@ export function syncAtmovies(): Promise<SyncResult> {
 
 export function atmoviesPlaces(): Place[] {
   const raw: AtmoviesRaw[] = readRawJson("movies-atmovies.json");
-  return raw.map((item, i) => ({
-    id: `atm-${i}`,
+  return raw.map((item) => ({
+    id: stablePlaceId({ source: "atmovies", name: item.title, sourceUrl: item.link }),
     name: item.title,
     type: "movie" as const,
     source: "atmovies",

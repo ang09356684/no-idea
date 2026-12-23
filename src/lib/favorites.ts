@@ -13,6 +13,7 @@ import {
 import { db } from "@/lib/firebase";
 import { useAuth } from "@/components/AuthProvider";
 import { readLocal, writeLocal } from "@/lib/localStore";
+import { stablePlaceId } from "@/lib/placeId";
 import type { Place } from "@/types";
 
 // 未設定 Firebase 時，最愛改存這個瀏覽器的 localStorage（沿用遷移前的 key，
@@ -32,6 +33,26 @@ function clean<T extends object>(obj: T): T {
   ) as T;
 }
 
+// 舊資料的 id 是會重排的流水號，讀取時換算成穩定 id（不改寫已儲存的資料），並去重。
+function withStableIds(places: Place[]): Place[] {
+  const byId = new Map<string, Place>();
+  for (const p of places) {
+    const id = stablePlaceId(p);
+    if (!byId.has(id)) byId.set(id, { ...p, id });
+  }
+  return [...byId.values()];
+}
+
+function readLocalFavorites(): Place[] {
+  return withStableIds(readLocal<Place[]>(LOCAL_KEY, []));
+}
+
+/** Firestore 文件。docId 可能仍是舊 id，刪除時要用它而不是 place.id */
+interface FavoriteDoc {
+  docId: string;
+  place: Place;
+}
+
 /**
  * 我的最愛 hook。
  * - 有設定 Firebase：存當前登入使用者的 Firestore（users/{uid}/favorites），跨裝置同步；
@@ -45,7 +66,7 @@ export function useFavorites() {
   const useLocal = !configured;
 
   // Firestore 模式：以 uid 把關避免換帳號殘留。
-  const [snap, setSnap] = useState<{ uid: string; items: Place[] } | null>(null);
+  const [snap, setSnap] = useState<{ uid: string; docs: FavoriteDoc[] } | null>(null);
   // localStorage 模式：null = 尚未讀。
   const [local, setLocal] = useState<Place[] | null>(null);
 
@@ -53,13 +74,16 @@ export function useFavorites() {
     if (useLocal) {
       // Hydration-safe init：SSR/首次 render 為空，mount 後才讀 localStorage。
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setLocal(readLocal<Place[]>(LOCAL_KEY, []));
+      setLocal(readLocalFavorites());
       return;
     }
     if (!user) return;
     const col = collection(db, "users", user.uid, "favorites");
     return onSnapshot(col, (s) => {
-      setSnap({ uid: user.uid, items: s.docs.map((d) => d.data() as Place) });
+      setSnap({
+        uid: user.uid,
+        docs: s.docs.map((d) => ({ docId: d.id, place: d.data() as Place })),
+      });
     });
   }, [useLocal, user]);
 
@@ -69,7 +93,7 @@ export function useFavorites() {
       useLocal
         ? local ?? []
         : user && snap && snap.uid === user.uid
-          ? snap.items
+          ? withStableIds(snap.docs.map((d) => d.place))
           : [],
     [useLocal, local, user, snap]
   );
@@ -79,44 +103,44 @@ export function useFavorites() {
     [favorites]
   );
 
-  const toggle = useCallback(
-    async (place: Place) => {
+  const remove = useCallback(
+    async (id: string) => {
       if (useLocal) {
-        const cur = readLocal<Place[]>(LOCAL_KEY, []);
-        const next = cur.some((f) => f.id === place.id)
-          ? cur.filter((f) => f.id !== place.id)
-          : [...cur, clean(place)];
+        const next = readLocalFavorites().filter((f) => f.id !== id);
         writeLocal(LOCAL_KEY, next);
         setLocal(next);
         return;
       }
-      if (!user) {
+      if (!user || snap?.uid !== user.uid) return;
+      const targets = snap.docs.filter((d) => stablePlaceId(d.place) === id);
+      await Promise.all(
+        targets.map((d) => deleteDoc(doc(db, "users", user.uid, "favorites", d.docId)))
+      );
+    },
+    [useLocal, user, snap]
+  );
+
+  const toggle = useCallback(
+    async (place: Place) => {
+      if (!useLocal && !user) {
         // 未登入：引導登入，登入後再點一次即可收藏
         await signInWithGoogle().catch(() => {});
         return;
       }
-      const ref = doc(db, "users", user.uid, "favorites", favDocId(place.id));
-      if (favorites.some((f) => f.id === place.id)) {
-        await deleteDoc(ref);
-      } else {
-        await setDoc(ref, clean(place));
+      if (isFavorite(place.id)) {
+        await remove(place.id);
+        return;
       }
-    },
-    [useLocal, favorites, user, signInWithGoogle]
-  );
-
-  const remove = useCallback(
-    async (id: string) => {
       if (useLocal) {
-        const next = readLocal<Place[]>(LOCAL_KEY, []).filter((f) => f.id !== id);
+        const next = withStableIds([...readLocalFavorites(), clean(place)]);
         writeLocal(LOCAL_KEY, next);
         setLocal(next);
         return;
       }
-      if (!user) return;
-      await deleteDoc(doc(db, "users", user.uid, "favorites", favDocId(id)));
+      const ref = doc(db, "users", user!.uid, "favorites", favDocId(place.id));
+      await setDoc(ref, clean(place));
     },
-    [useLocal, user]
+    [useLocal, user, isFavorite, remove, signInWithGoogle]
   );
 
   const clear = useCallback(async () => {

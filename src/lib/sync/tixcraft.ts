@@ -1,5 +1,6 @@
 import { readRawJson } from "@/lib/data";
 import { parseDateRange, taipeiToday } from "@/lib/dates";
+import { stablePlaceId } from "@/lib/placeId";
 import { fetchText } from "@/lib/sync/http";
 import { syncSource } from "@/lib/sync/source";
 import { locateVenue } from "@/lib/sync/venues";
@@ -79,8 +80,8 @@ export function syncTixcraft(): Promise<SyncResult> {
 
 export function tixcraftPlaces(today: string = taipeiToday()): Place[] {
   const raw: TixcraftRaw[] = readRawJson("performances-tixcraft.json");
-  return raw.map((item, i) => ({
-    id: `tixcraft-${i}`,
+  return raw.map((item) => ({
+    id: stablePlaceId({ source: "tixcraft", name: item.title, sourceUrl: item.link }),
     name: item.title,
     type: "concert" as const,
     source: "tixcraft",

@@ -1,4 +1,5 @@
 import { readRawJson } from "@/lib/data";
+import { stablePlaceId } from "@/lib/placeId";
 import { fetchText } from "@/lib/sync/http";
 import { syncSource } from "@/lib/sync/source";
 import type { Place, SyncResult } from "@/types";
@@ -69,8 +70,8 @@ export function syncSongshan(): Promise<SyncResult> {
 
 export function songshanPlaces(): Place[] {
   const raw: SongshanRaw[] = readRawJson("exhibitions-songshan.json");
-  return raw.map((item, i) => ({
-    id: `songshan-${i}`,
+  return raw.map((item) => ({
+    id: stablePlaceId({ source: "songshan", name: item.title, sourceUrl: item.link }),
     name: item.title,
     type: "exhibition" as const,
     source: "songshan",
