@@ -1,86 +1,127 @@
-import { writeRawJson, readRawJson } from "@/lib/data";
+import { readRawJson } from "@/lib/data";
+import { taipeiToday } from "@/lib/dates";
+import { decodeEntities, htmlToText } from "@/lib/html";
+import { typeFromCategory } from "@/lib/sync/classify";
+import { fetchText } from "@/lib/sync/http";
+import { mapPool } from "@/lib/sync/pool";
+import { syncSource } from "@/lib/sync/source";
+import { locateVenue, pickSessions } from "@/lib/sync/venues";
 import type { Place, SyncResult } from "@/types";
 
 const SITEMAP_URL = "https://www.opentix.life/otWebSitemap.xml";
-const MAX_EVENTS = 50;
-const BATCH_SIZE = 10;
-const CONCERT_KEYWORDS = /演唱會|巡迴|Live|Tour|LIVE|音樂節|Festival/i;
+const CONCURRENCY = 12;
+
+interface OpentixSession {
+  startDate: string;
+  endDate: string;
+  venue: string;
+  city: string;
+  street: string;
+}
 
 interface OpentixRaw {
   title: string;
-  date?: string;
-  venue?: string;
+  /** 網站分類："音樂"、"戲劇"、"電影"、"商品"… */
+  category: string;
+  sessions: OpentixSession[];
   link: string;
 }
 
-function cleanTitle(raw: string): string {
-  return raw
-    .replace(/\s*[—\-|｜]\s*OPENTIX.*$/i, "")
-    .trim();
+interface EventLd {
+  "@type"?: string;
+  name?: string;
+  startDate?: string;
+  endDate?: string;
+  location?: {
+    name?: string;
+    address?: { addressLocality?: string; streetAddress?: string };
+  };
 }
 
-export async function syncOpentix(): Promise<SyncResult> {
-  try {
-    const sitemapRes = await fetch(SITEMAP_URL, { signal: AbortSignal.timeout(10000) });
-    const xml = await sitemapRes.text();
+export function parseOpentixSitemap(xml: string): string[] {
+  return [...new Set(xml.match(/https:\/\/www\.opentix\.life\/event\/\d+/g) ?? [])];
+}
 
-    const urlRegex = /https:\/\/www\.opentix\.life\/event\/\d+/g;
-    const allUrls = [...new Set(xml.match(urlRegex) ?? [])];
-    const eventUrls = allUrls.slice(0, MAX_EVENTS);
-
-    if (eventUrls.length === 0) {
-      writeRawJson("performances-opentix.json", []);
-      return { source: "opentix", status: "success", count: 0 };
+// 詳情頁每個場次都有一段 schema.org Event 的 JSON-LD，含日期、場館與完整地址
+export function parseOpentixDetail(html: string, link: string): OpentixRaw | null {
+  const events: EventLd[] = [];
+  for (const [, json] of html.matchAll(
+    /<script[^>]*application\/ld\+json[^>]*>([\s\S]*?)<\/script>/g
+  )) {
+    try {
+      const ld = JSON.parse(json) as EventLd;
+      if (ld["@type"] === "Event") events.push(ld);
+    } catch {
+      // 個別 JSON-LD 壞掉就略過
     }
-
-    const items: OpentixRaw[] = [];
-
-    // Fetch pages in parallel batches
-    for (let i = 0; i < eventUrls.length; i += BATCH_SIZE) {
-      const batch = eventUrls.slice(i, i + BATCH_SIZE);
-      const results = await Promise.allSettled(
-        batch.map(async (url) => {
-          const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
-          const html = await res.text();
-
-          const titleMatch = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
-          const title = cleanTitle(titleMatch?.[1] ?? "");
-
-          return { title, link: url };
-        })
-      );
-
-      for (const r of results) {
-        if (r.status === "fulfilled" && r.value.title.length > 2) {
-          items.push(r.value);
-        }
-      }
-    }
-
-    writeRawJson("performances-opentix.json", items);
-    return { source: "opentix", status: "success", count: items.length };
-  } catch (e) {
-    return {
-      source: "opentix",
-      status: "error",
-      count: 0,
-      error: e instanceof Error ? e.message : String(e),
-    };
   }
+  const title = decodeEntities(events[0]?.name ?? "").trim();
+  if (!title) return null;
+
+  return {
+    title,
+    category: htmlToText(html).match(/類別：\s*(\S+)/)?.[1] ?? "",
+    sessions: events.flatMap((e) => {
+      const startDate = e.startDate?.slice(0, 10);
+      if (!startDate) return [];
+      return {
+        startDate,
+        endDate: e.endDate?.slice(0, 10) ?? startDate,
+        venue: e.location?.name?.trim() ?? "",
+        city: e.location?.address?.addressLocality?.trim() ?? "",
+        street: e.location?.address?.streetAddress?.trim() ?? "",
+      };
+    }),
+    link,
+  };
 }
 
-export function opentixPlaces(): Place[] {
+export function syncOpentix(): Promise<SyncResult> {
+  return syncSource("opentix", "performances-opentix.json", async () => {
+    const urls = parseOpentixSitemap(await fetchText(SITEMAP_URL));
+    let failures = 0;
+    const items = await mapPool(urls, CONCURRENCY, async (url) => {
+      try {
+        return parseOpentixDetail(await fetchText(url), url);
+      } catch {
+        failures++;
+        return null;
+      }
+    });
+    if (failures > urls.length / 2) {
+      throw new Error(`詳情頁失敗 ${failures}/${urls.length}`);
+    }
+    return items.filter((item) => item !== null);
+  });
+}
+
+function locate(s: OpentixSession) {
+  if (!s.city) return locateVenue(s.venue);
+  return { address: `${s.city}${s.street} ${s.venue}`.trim(), district: "其他" };
+}
+
+export function opentixPlaces(today: string = taipeiToday()): Place[] {
   const raw: OpentixRaw[] = readRawJson("performances-opentix.json");
-  return raw.map((item, i) => ({
-    id: `opentix-${i}`,
-    name: item.title,
-    type: CONCERT_KEYWORDS.test(item.title) ? ("concert" as const) : ("music" as const),
-    source: "opentix",
-    category: "indoor" as const,
-    address: "台北市",
-    district: "不限",
-    sourceUrl: item.link,
-    startDate: item.date,
-    goodFor: "both" as const,
-  }));
+  return raw.flatMap((item, i) => {
+    const type = typeFromCategory(item.category, item.title);
+    const picked = pickSessions(
+      item.sessions.map((s) => ({
+        startDate: s.startDate,
+        endDate: s.endDate,
+        location: locate(s),
+      })),
+      today
+    );
+    if (!type || !picked) return [];
+    return {
+      id: `opentix-${i}`,
+      name: item.title,
+      type,
+      source: "opentix",
+      category: "indoor" as const,
+      ...picked,
+      sourceUrl: item.link,
+      goodFor: "both" as const,
+    };
+  });
 }
